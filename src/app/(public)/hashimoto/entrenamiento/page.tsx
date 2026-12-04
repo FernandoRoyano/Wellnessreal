@@ -25,6 +25,7 @@ const config: TopicHubConfig = {
     { title: 'Observa antes de añadir', body: 'Conserva un registro sencillo. Repetir, reducir o progresar son decisiones que se toman con contexto, no por obligación.' },
   ],
   guides: [
+    { href: '/blog/rutina-fuerza-casa-hipotiroidismo', title: 'Rutina de fuerza en casa de dos días', description: 'Cuatro ejercicios ilustrados, material y criterios para registrar el esfuerzo y la recuperación. Ejemplo educativo ajustable.' },
     { href: '/hipotiroidismo/ejercicio', title: 'Ejercicios y semana de inicio', description: 'Los cuatro patrones ilustrados, variantes de casa y gimnasio y un ejemplo de distribución semanal.' },
     { href: '/blog/agujetas-cansancio-debilidad-tiroides', title: 'Agujetas, cansancio y debilidad', description: 'Diferencias que conviene observar y situaciones en las que hay que consultar.' },
     { href: '/blog/rir-rpe-autoregular-entrenamiento', title: 'Cómo regular el esfuerzo', description: 'Qué significan RIR y RPE y cómo usarlos al describir una sesión.' },

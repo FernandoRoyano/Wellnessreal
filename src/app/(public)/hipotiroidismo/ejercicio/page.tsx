@@ -23,6 +23,7 @@ const config: TopicHubConfig = {
   ],
   guides: [
     { href: '/blog/mejor-ejercicio-hipotiroidismo', title: '¿Cuál es el mejor ejercicio?', description: 'Beneficios, dosis y criterios para elegir fuerza y cardio.' },
+    { href: '/blog/rutina-fuerza-casa-hipotiroidismo', title: 'Rutina de fuerza en casa con hipotiroidismo', description: 'Ejemplo de dos días con cuatro ejercicios ilustrados, material y criterios de progresión.' },
     { href: '/blog/agujetas-cansancio-debilidad-tiroides', title: 'Agujetas, cansancio o debilidad', description: 'Cómo distinguir patrones y cuándo conviene consultar.' },
     { href: '/blog/rutina-30-minutos-en-casa', title: 'Rutina de 30 minutos', description: 'Una plantilla adaptable para entrenar fuerza en casa.' },
     { href: '/hashimoto/entrenamiento', title: 'Entrenamiento con Hashimoto', description: 'Cómo situar el diagnóstico y adaptar el entrenamiento según tu contexto y recuperación.' },
