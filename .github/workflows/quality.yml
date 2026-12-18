@@ -24,6 +24,7 @@ jobs:
       - run: npm run lint
       - run: npm run type-check
       - run: npm run test:unit
+      - run: PG_BIN="$(pg_config --bindir)" node --test tests/integration/program-versions.test.mjs
       # check:content consulta producción con service_role; se ejecuta por separado.
       # La generación estática con el catálogo real se comprueba en Vercel.
       - run: npm run build -- --experimental-build-mode compile

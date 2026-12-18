@@ -16,6 +16,7 @@ import { supabase } from '@/lib/supabase'
 import { METODO_BASE_KB } from '@/lib/metodo-base-kb'
 import { PROGRAMA_JSON_SCHEMA } from '@/lib/programa-schema'
 import { parseProgramOutput } from '@/lib/program-output'
+import { saveProgramVersion } from '@/lib/save-program-version'
 import { getDefaultThyroidRoadmap, getThyroidBaseProgram, THYROID_ADAPTATION_RULES, THYROID_TEMPLATE_VERSION } from '@/lib/metodo-tiroides-template'
 import { recordThyroidFunnelEvent } from '@/lib/db/thyroid-funnel'
 import { stopCommunityPurchaseInvitations } from '@/lib/mailerlite'
@@ -161,10 +162,14 @@ export async function POST(req: NextRequest) {
     }
 
     if (datos.origen === 'metodo-tiroides') {
-      await supabase
+      const { error: accessError } = await supabase
         .from('cliente_perfil')
-        .update({ acceso_manual: true, pagado_en: new Date().toISOString() })
+        .update({ acceso_manual: true })
         .eq('id', perfil.id)
+      if (accessError) throw new Error('[ProgramGeneration:access] No se pudo activar el acceso')
+      const { error: dateError } = await supabase.from('cliente_perfil')
+        .update({ pagado_en: new Date().toISOString() }).eq('id', perfil.id).is('pagado_en', null)
+      if (dateError) throw new Error('[ProgramGeneration:access] No se pudo registrar la fecha')
       await stopCommunityPurchaseInvitations(email).catch(() => console.error('[generar-programa:emailSequence] Acceso concedido; exclusión comercial pendiente de revisión'))
     }
 
@@ -218,7 +223,12 @@ Devuelve el resultado llamando a
 la herramienta 'entregar_programa'.
 `.trim()
 
-    // --- 4) Llamar a Claude con tool use forzado (JSON garantizado) ---
+    // Detectar si alguien cambia la versión mientras se genera el programa.
+    const { data: current, error: currentError } = await supabase.from('programas_generados')
+      .select('id').eq('cliente_id', perfil.id).eq('vigente', true).maybeSingle()
+    if (currentError) throw new Error('[ProgramGeneration:current] No se pudo identificar la versión vigente')
+
+    // --- 4) Llamar a Claude y validar la respuesta ---
     const respuesta = await anthropic.messages.create({
       model: MODELO_IA,
       max_tokens: 8000, // un programa completo cabe de sobra; menos tokens = menos latencia
@@ -242,61 +252,18 @@ la herramienta 'entregar_programa'.
     const programa = parseProgramOutput(bloque.input)
     if (isThyroidProgram) programa.vision_12_semanas = getDefaultThyroidRoadmap()
 
-    // --- 5) Guardar una nueva versiÃ³n vigente y conservar el historial ---
-    const { data: latestProgram, error: latestProgramError } = await supabase
-      .from('programas_generados')
-      .select('version')
-      .eq('cliente_id', perfil.id)
-      .order('version', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-    if (latestProgramError) throw new Error('Supabase (versiÃ³n): ' + latestProgramError.message)
-    const nextVersion = (latestProgram?.version ?? 0) + 1
-
-    const { data: guardado, error: errPrograma } = await supabase
-      .from('programas_generados')
-      .insert({
-        cliente_id: perfil.id,
-        onboarding_id: onboarding.id,
-        version: nextVersion,
-        vigente: true,
-        programa,
-        origen: isAdminFlow ? 'plantilla-tiroides-manual' : isThyroidProgram ? 'plantilla-tiroides' : 'generacion',
-        modelo: MODELO_IA,
-        meta: {
-          notify_review: datos.origen === 'metodo-tiroides' || datos.origen === 'admin-tiroides',
-          input_tokens: respuesta.usage?.input_tokens,
-          output_tokens: respuesta.usage?.output_tokens,
-          cache_read: respuesta.usage?.cache_read_input_tokens,
-          plantilla: isThyroidProgram ? THYROID_TEMPLATE_VERSION : undefined,
-        },
-        revisado: false,
-      })
-      .select()
-      .single()
-
-    if (errPrograma) throw new Error('Supabase (programa): ' + errPrograma.message)
-
-    const { error: archiveError } = await supabase
-      .from('programas_generados')
-      .update({ vigente: false })
-      .eq('cliente_id', perfil.id)
-      .eq('vigente', true)
-      .neq('id', guardado.id)
-    if (archiveError) throw new Error('Supabase (archivar versiones): ' + archiveError.message)
-
-    // --- 6) Registrar evento + marcar onboarding como generado ---
-    await supabase.from('eventos_cliente').insert({
-      cliente_id: perfil.id,
-      semana: 1,
-      tipo: 'nota',
-      contenido: { mensaje: 'Programa inicial generado', programa_id: guardado.id },
+    const guardado = await saveProgramVersion({
+      client: perfil.id, expected: current?.id ?? null, onboarding: onboarding.id,
+      program: programa, model: MODELO_IA,
+      origin: isAdminFlow ? 'plantilla-tiroides-manual' : isThyroidProgram ? 'plantilla-tiroides' : 'generacion',
+      meta: {
+        notify_review: datos.origen === 'metodo-tiroides' || datos.origen === 'admin-tiroides',
+        input_tokens: respuesta.usage?.input_tokens,
+        output_tokens: respuesta.usage?.output_tokens,
+        cache_read: respuesta.usage?.cache_read_input_tokens,
+        plantilla: isThyroidProgram ? THYROID_TEMPLATE_VERSION : undefined,
+      },
     })
-
-    await supabase
-      .from('onboarding_respuestas')
-      .update({ estado: 'generado' })
-      .eq('id', onboarding.id)
 
     if (isThyroidProgram) {
       try { await queueProgramReview(guardado.id) } catch {

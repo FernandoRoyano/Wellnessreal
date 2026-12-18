@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { METODO_BASE_KB } from '@/lib/metodo-base-kb'
 import { AJUSTE_JSON_SCHEMA } from '@/lib/programa-schema'
 import { parseAdjustmentOutput } from '@/lib/program-output'
+import { saveProgramVersion } from '@/lib/save-program-version'
 import { construirContextoCliente } from '@/lib/cliente-memoria'
 import { queueProgramReview } from '@/lib/thyroid-lifecycle'
 
@@ -35,12 +36,13 @@ export async function generarAjuste({
   entregarYa?: boolean
 }): Promise<ResultadoAjuste> {
   // --- 1) Registrar lo reportado ---
-  await supabase.from('eventos_cliente').insert({
+  const { error: reportError } = await supabase.from('eventos_cliente').insert({
     cliente_id,
     semana: semana ?? null,
     tipo: 'cambio_reportado',
     contenido: { texto: cambio.trim() },
   })
+  if (reportError) throw new Error('[Program:adjust] No se pudo registrar el cambio')
 
   // --- 2) Reconstruir la memoria del cliente ---
   const ctx = await construirContextoCliente(cliente_id)
@@ -87,58 +89,22 @@ junto con 'resumen_cambios': una lista breve de qué has cambiado y por qué, en
   }
   const { programa, resumen_cambios } = parseAdjustmentOutput(bloque.input)
   programa.vision_12_semanas ??= ctx.programaVigente.programa.vision_12_semanas
-  const nuevaVersion = ctx.programaVigente.version + 1
-
-  // --- 4) Archivar la anterior y guardar la nueva ---
-  await supabase
-    .from('programas_generados')
-    .update({ vigente: false })
-    .eq('cliente_id', cliente_id)
-    .eq('vigente', true)
-
-  const { data: guardado, error: errPrograma } = await supabase
-    .from('programas_generados')
-    .insert({
-      cliente_id,
-      version: nuevaVersion,
-      vigente: true,
-      programa,
-      origen: 'ajuste',
-      modelo: MODELO_IA,
-      meta: {
-        notify_review: !entregarYa,
-        input_tokens: respuesta.usage?.input_tokens,
-        output_tokens: respuesta.usage?.output_tokens,
-        cache_read: respuesta.usage?.cache_read_input_tokens,
-        resumen_cambios,
-      },
-      revisado: entregarYa,
-      revisado_en: entregarYa ? new Date().toISOString() : null,
-    })
-    .select('id')
-    .single()
-
-  if (errPrograma) throw new Error('Supabase (programa): ' + errPrograma.message)
-
-  // --- 5) Registrar el evento de ajuste + actualizar la semana ---
-  await supabase.from('eventos_cliente').insert({
-    cliente_id,
-    semana: semana ?? null,
-    tipo: 'ajuste',
-    contenido: { resumen_cambios, programa_id: guardado.id, version: nuevaVersion },
+  const guardado = await saveProgramVersion({
+    client: cliente_id, expected: ctx.programaVigente.id, program: programa,
+    origin: 'ajuste', model: MODELO_IA, reviewed: entregarYa, week: semana,
+    meta: {
+      notify_review: !entregarYa,
+      input_tokens: respuesta.usage?.input_tokens,
+      output_tokens: respuesta.usage?.output_tokens,
+      cache_read: respuesta.usage?.cache_read_input_tokens,
+      resumen_cambios,
+    },
   })
-
-  if (semana) {
-    await supabase
-      .from('cliente_perfil')
-      .update({ semana_actual: semana, actualizado_en: new Date().toISOString() })
-      .eq('id', cliente_id)
-  }
 
   if (!entregarYa) {
     try { await queueProgramReview(guardado.id) } catch {
       console.error('[ProgramAdjustment:review] Aviso pendiente de reintento', { programId: guardado.id })
     }
   }
-  return { programa_id: guardado.id, version: nuevaVersion, resumen_cambios }
+  return { programa_id: guardado.id, version: guardado.version, resumen_cambios }
 }

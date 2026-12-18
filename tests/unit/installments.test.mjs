@@ -13,7 +13,7 @@ class EmailDeliveryError extends Error { status = 429 }
 
 function fixture(notes, send = async () => {}) {
   const rows = notes.map((notas, i) => ({ id: i + 1, nombre: 'Test', email: 'test@example.com', estado: 'pagada', notas }))
-  const mails = []
+  const mails = [], receipts = []
   const deps = {
     'next/server': { NextResponse: Response },
     '@/lib/thyroid-lifecycle': { processThyroidLifecycle: async () => ({ sent: 0, errors: 0 }) },
@@ -24,18 +24,25 @@ function fixture(notes, send = async () => {}) {
       const row = rows[id - 1]
       return { ...Object.assign(row, change(row)) }
     } },
-    '@/lib/supabase': { supabase: { from: () => ({
+    '@/lib/supabase': { supabase: { from: table => ({
       select() { return this }, eq() { return this }, like() { return this }, not() { return this }, order() { return this },
       limit(n) { this.n = n; return this },
       gt(key, id) { this.after = id; return this },
-      get data() { return rows.filter(r => r.id > (this.after ?? 0)).slice(0, this.n) },
+      get data() { return table === 'thyroid_payments' ? receipts : rows.filter(r => r.id > (this.after ?? 0)).slice(0, this.n) },
     }) } },
   }
   const exports = {}
   vm.runInNewContext(source, { exports, require: name => deps[name], crypto: { randomUUID },
     process: { env: { CRON_SECRET: 'test' } }, console: { error() {} } })
-  return { rows, mails, run: () => exports.GET({ headers: new Headers({ authorization: 'Bearer test' }) }) }
+  return { rows, mails, receipts, run: () => exports.GET({ headers: new Headers({ authorization: 'Bearer test' }) }) }
 }
+
+test('si Stripe ya confirmó la segunda cuota se omite el correo aunque las notas estén desactualizadas', async () => {
+  const f = fixture([due])
+  f.receipts.push({ installment: 2 })
+  assert.equal((await f.run()).status, 200)
+  assert.equal(f.mails.length, 0)
+})
 
 test('el recordatorio alcanza la segunda página y omite fechas inválidas, cuotas pagadas y ya avisadas', async () => {
   const f = fixture([...Array(100).fill(due.replace('2020', '2099')), due.replace('2020', 'oops'),
