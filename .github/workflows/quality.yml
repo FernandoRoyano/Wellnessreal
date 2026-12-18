@@ -24,8 +24,9 @@ jobs:
       - run: npm run lint
       - run: npm run type-check
       - run: npm run test:unit
-      - run: npm run check:content
-      - run: npm run build
+      # check:content consulta producción con service_role; se ejecuta por separado.
+      # La generación estática con el catálogo real se comprueba en Vercel.
+      - run: npm run build -- --experimental-build-mode compile
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
