@@ -26,15 +26,16 @@ export default function CampaignsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
   useEffect(() => {
-    setLoading(true)
+    const controller = new AbortController()
     const params = new URLSearchParams({ limit: '50' })
     if (filter !== 'all') params.set('status', filter)
 
-    fetch(`/api/admin/email/campaigns?${params}`)
+    fetch(`/api/admin/email/campaigns?${params}`, { signal: controller.signal })
       .then((r) => r.json())
-      .then((data) => setCampaigns(data.data || []))
+      .then((data) => { if (!controller.signal.aborted) setCampaigns(data.data || []) })
       .catch(() => {})
-      .finally(() => setLoading(false))
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
   }, [filter])
 
   const handleDelete = async (e: React.MouseEvent, campaignId: string) => {
@@ -88,7 +89,7 @@ export default function CampaignsPage() {
           {filters.map((f) => (
             <button
               key={f.key}
-              onClick={() => setFilter(f.key)}
+              onClick={() => { if (filter !== f.key) { setLoading(true); setFilter(f.key) } }}
               className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all"
               style={{
                 backgroundColor: filter === f.key ? 'rgba(252, 238, 33, 0.15)' : 'transparent',

@@ -242,13 +242,24 @@ test('los correos escapan el nombre y no inventan citas ni renovaciones', () => 
 function webhook(f, session, stopInvitations = async () => {}) {
   return load('src/app/api/stripe/webhook/route.ts', {
     'next/server': { NextResponse: Response },
-    '@/lib/stripe': { getStripe: () => ({ webhooks: { constructEvent: () => ({ id: 'evt-test', type: 'checkout.session.completed', data: { object: session } }) } }) },
+    '@/lib/stripe': { getStripe: () => ({ webhooks: { constructEvent: () => ({ id: 'evt-test', created: Math.floor(f.Clock.now() / 1000), type: 'checkout.session.completed', data: { object: session } }) } }) },
     '@/lib/supabase': { supabase: f.supabase }, '@/lib/asesoria-notes': f.notes,
     '@/lib/thyroid-lifecycle': f.lifecycle,
     '@/lib/mailerlite': { stopCommunityPurchaseInvitations: stopInvitations },
     '@/lib/db/thyroid-funnel': { markThyroidLeadAsCustomer: async () => null, recordThyroidFunnelEvent: async () => {} },
   }, { process: { env: {} }, Date: f.Clock })
 }
+
+test('el webhook omite pagos pendientes y rechaza cuotas desconocidas antes de dar acceso', async () => {
+  const f = fixture()
+  f.application.estado = 'aceptada'
+  const request = () => new Request('https://example.com/api/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': 'test' }, body: '{}' })
+  const metadata = { kind: 'metodo_tiroides', asesoria_id: f.application.id, payment_plan: 'installments', installment_index: '3' }
+  assert.equal((await webhook(f, { payment_status: 'unpaid', metadata }).POST(request())).status, 200)
+  assert.equal((await webhook(f, { payment_status: 'paid', metadata }).POST(request())).status, 500)
+  assert.equal(f.application.estado, 'aceptada')
+  assert.equal(f.sent.length, 0)
+})
 
 test('el webhook repetido del pago inicial conserva la fecha y una sola bienvenida', async () => {
   const f = fixture()

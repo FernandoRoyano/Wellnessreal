@@ -103,29 +103,31 @@ export default function LeadsAdminPage() {
   const [hasMore, setHasMore] = useState(false)
   const [error, setError] = useState('')
 
-  const fetchLeads = async () => {
-    setLoading(true)
-    setError('')
+  const fetchLeads = (signal?: AbortSignal) => {
     const params = new URLSearchParams({ stats: '1', page: String(page) })
     if (kindFilter) params.set('kind', kindFilter)
     if (statusFilter) params.set('status', statusFilter)
     if (sourceFilter) params.set('source', sourceFilter)
     if (search) params.set('search', search)
 
-    try {
-      const res = await fetch(`/api/admin/leads?${params}`)
+    return fetch(`/api/admin/leads?${params}`, { signal }).then(async res => {
       const data = await res.json()
+      if (signal?.aborted) return
       if (!res.ok) throw new Error(data.error || 'No se pudieron cargar los contactos.')
+      setError('')
       setLeads(data.leads || [])
       setStats(data.stats)
       setHasMore(data.hasMore ?? false)
-    } catch (err) {
+    }).catch(err => {
+      if (signal?.aborted) return
       setError(err instanceof Error ? err.message : 'No se pudieron cargar los contactos.')
-    } finally { setLoading(false) }
+    }).finally(() => { if (!signal?.aborted) setLoading(false) })
   }
 
   useEffect(() => {
-    fetchLeads()
+    const controller = new AbortController()
+    void fetchLeads(controller.signal)
+    return () => controller.abort()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, sourceFilter, kindFilter, page])
 
@@ -192,18 +194,18 @@ export default function LeadsAdminPage() {
               placeholder="Buscar por email, nombre o teléfono..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') { if (page) setPage(0); else fetchLeads() } }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { setLoading(true); if (page) setPage(0); else void fetchLeads() } }}
               className="w-full pl-10 pr-4 py-2.5 rounded-lg text-white text-sm outline-none"
               style={{ backgroundColor: '#1a1535', border: '1px solid #662D91' }}
             />
           </div>
-          <select aria-label="Tipo de contacto" value={kindFilter} onChange={e => { setKindFilter(e.target.value); setPage(0) }} className="rounded-lg bg-[#1a1535] px-3 py-2.5 text-sm text-white border border-[#662D91]">
+          <select aria-label="Tipo de contacto" value={kindFilter} onChange={e => { setLoading(true); setKindFilter(e.target.value); setPage(0) }} className="rounded-lg bg-[#1a1535] px-3 py-2.5 text-sm text-white border border-[#662D91]">
             <option value="">Todos los tipos</option>
             {LEAD_KINDS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
           <select
             value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value); setPage(0) }}
+            onChange={(e) => { setLoading(true); setStatusFilter(e.target.value); setPage(0) }}
             aria-label="Estado anterior"
             className="px-3 py-2.5 rounded-lg text-white text-sm outline-none"
             style={{ backgroundColor: '#1a1535', border: '1px solid #662D91' }}
@@ -214,7 +216,7 @@ export default function LeadsAdminPage() {
           </select>
           <select
             value={sourceFilter}
-            onChange={(e) => { setSourceFilter(e.target.value); setPage(0) }}
+            onChange={(e) => { setLoading(true); setSourceFilter(e.target.value); setPage(0) }}
             aria-label="Formulario de origen"
             className="px-3 py-2.5 rounded-lg text-white text-sm outline-none"
             style={{ backgroundColor: '#1a1535', border: '1px solid #662D91' }}
@@ -287,9 +289,9 @@ export default function LeadsAdminPage() {
           </div>
         )}
         <div className="mt-4 flex items-center gap-4 text-sm text-white">
-          <button disabled={loading || page === 0} onClick={() => setPage(page - 1)} className="disabled:opacity-40">Anterior</button>
+          <button disabled={loading || page === 0} onClick={() => { setLoading(true); setPage(page - 1) }} className="disabled:opacity-40">Anterior</button>
           <span>Página {page + 1} · hasta 200 registros por página</span>
-          <button disabled={loading || !hasMore} onClick={() => setPage(page + 1)} className="disabled:opacity-40">Siguiente</button>
+          <button disabled={loading || !hasMore} onClick={() => { setLoading(true); setPage(page + 1) }} className="disabled:opacity-40">Siguiente</button>
         </div>
       </main>
 

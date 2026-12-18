@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { CalendarDays, ClipboardList, ExternalLink, Mail, Search, X } from 'lucide-react'
 import AdminSidebar from '@/components/admin/AdminSidebar'
 import { FICHA_360_GROUPS, FICHA_360_LABELS, formatFicha360Answer, type Ficha360Answer } from '@/lib/ficha-360'
@@ -16,27 +16,27 @@ interface Ficha360 {
 
 export default function Fichas360AdminPage() {
   const [fichas, setFichas] = useState<Ficha360[]>([])
+  const [loadedAt, setLoadedAt] = useState(0)
   const [selected, setSelected] = useState<Ficha360 | null>(null)
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const loadFichas = useCallback(async (term = '') => {
-    setLoading(true); setError('')
-    try {
-      const params = new URLSearchParams()
-      if (term.trim()) params.set('search', term.trim())
-      const response = await fetch(`/api/admin/fichas-360?${params}`)
+    const params = new URLSearchParams()
+    if (term.trim()) params.set('search', term.trim())
+    return fetch(`/api/admin/fichas-360?${params}`).then(async response => {
       const result = await response.json() as { fichas?: Ficha360[]; error?: string }
       if (!response.ok) throw new Error(result.error || 'No se pudieron cargar las fichas.')
       setFichas(result.fichas ?? [])
-    } catch (loadError) {
+      setLoadedAt(Date.now())
+    }).catch(loadError => {
       setError(loadError instanceof Error ? loadError.message : 'No se pudieron cargar las fichas.')
-    } finally { setLoading(false) }
+    }).finally(() => setLoading(false))
   }, [])
 
   useEffect(() => { void loadFichas() }, [loadFichas])
-  const recentCount = useMemo(() => fichas.filter((ficha) => Date.now() - new Date(ficha.created_at).getTime() < 30 * 86400000).length, [fichas])
+  const recentCount = fichas.filter((ficha) => loadedAt - new Date(ficha.created_at).getTime() < 30 * 86400000).length
 
   return (
     <div className="flex min-h-screen bg-[#16122B]">
@@ -52,7 +52,7 @@ export default function Fichas360AdminPage() {
           <Stat icon={<CalendarDays size={17} />} label="Últimos 30 días" value={recentCount} />
         </div>
 
-        <form onSubmit={(event) => { event.preventDefault(); void loadFichas(search) }} className="relative mb-6 max-w-xl">
+        <form onSubmit={(event) => { event.preventDefault(); setLoading(true); setError(''); void loadFichas(search) }} className="relative mb-6 max-w-xl">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
           <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nombre, email o teléfono…" className="w-full rounded-xl border border-[#662D91]/70 bg-[#1a1535] py-3 pl-10 pr-24 text-sm text-white outline-none placeholder:text-gray-600 focus:border-[#FCEE21]/60" />
           <button type="submit" className="absolute right-1.5 top-1.5 rounded-lg bg-white/[.07] px-4 py-1.5 text-xs font-semibold text-white hover:bg-white/[.12]">Buscar</button>

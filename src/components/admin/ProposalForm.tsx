@@ -1,6 +1,6 @@
 'use client'
 
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useState, useEffect } from 'react'
@@ -27,7 +27,7 @@ export default function ProposalForm() {
   const [clientUrl, setClientUrl] = useState('')
   const [copied, setCopied] = useState(false)
 
-  const { register, handleSubmit, watch, setValue, formState: { errors, isSubmitting } } = useForm<FormData>({
+  const { register, handleSubmit, control, setValue, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       serviceType: 'personal_12_semanas',
@@ -38,10 +38,9 @@ export default function ProposalForm() {
     },
   })
 
-  const watchName = watch('clientName')
-  const watchService = watch('serviceType')
-  const watchPrice = watch('price')
-  const watchDuration = watch('duration')
+  const [watchName, watchService, watchPrice, watchDuration] = useWatch({
+    control, name: ['clientName', 'serviceType', 'price', 'duration'],
+  })
 
   // Auto-fill price, duration and description when service changes
   useEffect(() => {

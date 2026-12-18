@@ -47,14 +47,13 @@ export default function AdminAsesoriaPage() {
   const [paymentLinks, setPaymentLinks] = useState<Record<string, string>>({})
 
   const load = useCallback(() => {
-    setError(null)
     fetch('/api/admin/comunidad/asesoria')
       .then(async (r) => {
         const body = await r.text()
         if (!r.ok) throw new Error(`HTTP ${r.status} — ${body.slice(0, 300)}`)
         return JSON.parse(body)
       })
-      .then((d) => setItems(d.solicitudes ?? []))
+      .then((d) => { setError(null); setItems(d.solicitudes ?? []) })
       .catch((e) => setError(e instanceof Error ? e.message : String(e)))
       .finally(() => setLoading(false))
   }, [])

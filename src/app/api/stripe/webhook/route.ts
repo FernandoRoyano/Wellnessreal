@@ -48,26 +48,33 @@ export async function POST(request: NextRequest) {
   try {
     switch (event.type) {
       // --- Pago completado ---
+      case 'checkout.session.async_payment_succeeded':
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session
+        if (session.payment_status !== 'paid') break
+        const paidAt = new Date(event.created * 1000).toISOString()
 
         // Flujo antiguo: propuestas + contrato (pago único).
         const proposalToken = session.metadata?.proposalToken
         if (proposalToken) {
           await updateProposalByToken(proposalToken, {
             status: 'paid',
-            paid_at: new Date().toISOString(),
+            paid_at: paidAt,
             confirmed_by: 'stripe_webhook',
             stripe_payment_intent_id: session.payment_intent as string,
           })
         }
 
         if (session.metadata?.kind === 'metodo_tiroides') {
-          if (session.payment_status !== 'paid') break
           const applicationId = session.metadata.asesoria_id
+          if (!applicationId) throw new Error('[Stripe:payment] Solicitud ausente')
           if (applicationId) {
             const paymentPlan = session.metadata.payment_plan ?? 'one_time'
             const installmentIndex = session.metadata.installment_index ?? '0'
+            if (paymentPlan === 'installments' ? !['1', '2'].includes(installmentIndex)
+              : paymentPlan !== 'one_time' || installmentIndex !== '0') {
+              throw new Error('[Stripe:payment] Plan de pago desconocido')
+            }
             const paymentMarker = paymentPlan === 'installments'
               ? `[payment:installments:${installmentIndex}]`
               : '[payment:one_time]'
@@ -75,7 +82,7 @@ export async function POST(request: NextRequest) {
               const existingNotes = current.notas?.trim() ?? ''
               if (existingNotes.includes(paymentMarker)) return null
               const firstPaidAtMarker = paymentPlan === 'installments' && installmentIndex === '1'
-                ? `[payment:first_paid_at:${new Date().toISOString()}]` : null
+                ? `[payment:first_paid_at:${paidAt}]` : null
               let notes = [existingNotes, paymentMarker, firstPaidAtMarker].filter(Boolean).join('\n')
               if (paymentPlan !== 'installments' || installmentIndex === '1') {
                 notes = enqueueNotice(notes, { key: 'welcome', kind: 'welcome', dueAt: new Date().toISOString() })
@@ -90,7 +97,7 @@ export async function POST(request: NextRequest) {
                 .ilike('email', application.email.replace(/[\\%_]/g, '\\$&'))
               if (accessError) throw new Error('[Stripe:access] No se pudo activar el acceso')
               const { error: dateError } = await supabase.from('cliente_perfil')
-                .update({ pagado_en: new Date().toISOString() })
+                .update({ pagado_en: paidAt })
                 .ilike('email', application.email.replace(/[\\%_]/g, '\\$&')).is('pagado_en', null)
               if (dateError) throw new Error('[Stripe:access] No se pudo registrar la fecha de pago')
               await stopCommunityPurchaseInvitations(application.email)
@@ -118,7 +125,7 @@ export async function POST(request: NextRequest) {
 
     }
   } catch (e) {
-    console.error('[stripe-webhook]', event.type, e)
+    console.error('[stripe-webhook]', event.type, event.id, e instanceof Error ? e.name : 'Error')
     // Stripe debe reintentar si falla una actualización crítica de acceso o pago.
     return NextResponse.json({ error: 'Webhook processing failed' }, { status: 500 })
   }

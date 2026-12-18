@@ -158,7 +158,7 @@ export default function Cuestionario({ paidThyroidProgram = false, initialEmail 
     }
   };
 
-  const Logo = () => (
+  const logo = (
     <a href="https://wellnessreal.es" className="wrq-logo" aria-label="WellnessReal">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/logos/WR_AUX_normal_bg.png" alt="WellnessReal" />
@@ -216,7 +216,7 @@ export default function Cuestionario({ paidThyroidProgram = false, initialEmail 
   return (
     <div className="wrq">
       <div className="wrq-top">
-        <Logo />
+        {logo}
         <div className="wrq-progress"><span style={{ width: `${((step + 1) / TOTAL) * 100}%` }} /></div>
         <div className="wrq-step-label">Paso {step + 1} de {TOTAL}</div>
       </div>
