@@ -24,6 +24,7 @@ jobs:
       - run: npm run lint
       - run: npm run type-check
       - run: npm run test:unit
+      - run: PG_BIN="$(pg_config --bindir)" node --test tests/integration/program-versions.test.mjs
       - run: npm run check:content
       - run: npm run build
         env:
