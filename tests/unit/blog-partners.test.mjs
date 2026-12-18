@@ -13,7 +13,7 @@ function load(file, dependencies = {}) {
   const source = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
   }).outputText
-  vm.runInNewContext(source, { module: compiled, exports: compiled.exports, console, Date, require: name => {
+  vm.runInNewContext(source, { module: compiled, exports: compiled.exports, console, Date, URL, require: name => {
     if (name in dependencies) return dependencies[name]
     if (['react/jsx-runtime', 'lucide-react'].includes(name)) return require(name)
     throw new Error(`Missing test dependency ${name}`)
@@ -31,12 +31,21 @@ const posts = [slug, 'entrenamiento-habitual'].map(slug => ({
 }))
 const db = { getPostBySlug: async slug => posts.find(post => post.slug === slug), getAllPosts: async () => posts, getRelatedPosts: async () => [] }
 const Link = ({ children, href }) => React.createElement('a', { href }, children)
+const articleDependencies = {
+  '@/lib/article-attribution': load('src/lib/article-attribution.ts'),
+  '@/components/comunidad/CommunityLink': { CommunityLink: Link },
+  'next/link': Link,
+}
 const blogContent = load('src/components/blog/BlogContentWithCTAs.tsx', {
-  'next/link': Link, '@/lib/analytics': { trackBlogCtaClick() {} }, '@/components/comunidad/CommunityLink': { CommunityLink: Link },
+  ...articleDependencies,
+  '@/lib/blog-content': load('src/lib/blog-content.ts'),
+  '@/lib/analytics': { trackBlogCtaClick() {} },
 }).default
 const page = load('src/app/(public)/blog/[slug]/page.tsx', {
+  ...articleDependencies,
   '@/lib/blog-partners': partners, '@/lib/db/posts': db,
-  'next/link': Link, 'next/image': () => null, 'next/navigation': { notFound() { throw new Error('404') } },
+  'next/image': () => null, 'next/navigation': { notFound() { throw new Error('404') } },
+  '@/components/blog/WeeklyLogDownload': () => null,
   '@/components/common/Container': ({ children }) => React.createElement('div', null, children),
   '@/components/blog/BlogContentWithCTAs': blogContent,
   '@/components/blog/RelatedPosts': () => React.createElement('div', null, 'RELATED_POSTS'),
@@ -66,7 +75,7 @@ test('el artículo conserva los enlaces externos y suprime las promociones autom
   const html = renderToStaticMarkup(await page.default({ params: Promise.resolve({ slug }) }))
   assert.ok(html.includes(`href="${sourceUrl}"`))
   assert.ok(html.includes('href="https://metodoosteofit.com/el-metodo/"'))
-  assert.ok(!html.includes('href="/metodo-tiroides"'))
+  assert.doesNotMatch(html, /href="\/metodo-tiroides(?:[?#"])/)
   assert.ok(!html.includes('id="sobre-el-autor"'))
   assert.ok(!html.includes('RELATED_POSTS'))
   const ordinary = renderToStaticMarkup(await page.default({ params: Promise.resolve({ slug: posts[1].slug }) }))

@@ -87,8 +87,12 @@ test('el contenido gratuito conserva su desbloqueo por registro y el equipo cons
 
 test('los enlaces guardados de los bloques antiguos llevan al bloque corregido después de autorizar el espacio', async () => {
   const { default: Page } = load('src/app/(comunidad)/comunidad/[space]/[slug]/page.tsx', {
+    '@/lib/community-learning-routes': load('src/lib/community-learning-routes.ts'),
     'next/navigation': { notFound: () => { throw new Error('Not found') }, permanentRedirect: path => { throw new Error(path) } },
     '@/lib/db/comunidad': { getSessionMember: async () => ({ id: 'member' }), getSpace: async () => ({ id: 'space' }), getLessons: async () => [{ slug: 'bloque-2-semanas-4-6' }] },
   })
-  await assert.rejects(Page({ params: Promise.resolve({ space: 'metodo-base-tiroides', slug: 'bloque-2-semanas-5-8' }) }), /\/comunidad\/metodo-base-tiroides\/bloque-2-semanas-4-6/)
+  await assert.rejects(Page({
+    params: Promise.resolve({ space: 'metodo-base-tiroides', slug: 'bloque-2-semanas-5-8' }),
+    searchParams: Promise.resolve({}),
+  }), /\/comunidad\/metodo-base-tiroides\/bloque-2-semanas-4-6/)
 })

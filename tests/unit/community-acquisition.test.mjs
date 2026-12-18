@@ -90,13 +90,17 @@ test('los errores de acceso explican qué hacer sin mostrar configuración inter
 
 test('completar una lección exige permiso y solo el primer avance genera el hito', async () => {
   const denied = actions({ allowed: false })
-  await denied.api.setLessonCompletionAction(denied.data)
+  assert.equal((await denied.api.setLessonCompletionAction(null, denied.data)).ok, false)
   assert.equal(denied.saved.length, 0)
+  assert.equal(denied.events.length, 0)
   const first = actions()
-  await first.api.setLessonCompletionAction(first.data)
+  assert.equal((await first.api.setLessonCompletionAction(null, first.data)).ok, true)
+  assert.deepEqual(first.saved, [['member-1', first.data.get('lesson_id'), true]])
+  assert.equal(first.events.length, 1)
   assert.equal(first.events[0].eventName, 'community_first_lesson_completed')
   const later = actions({ completed: true })
-  await later.api.setLessonCompletionAction(later.data)
+  assert.equal((await later.api.setLessonCompletionAction(null, later.data)).ok, true)
+  assert.equal(later.saved.length, 1)
   assert.equal(later.events.length, 0)
 })
 
