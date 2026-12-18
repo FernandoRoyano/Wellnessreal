@@ -42,20 +42,17 @@ export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
-  const loadStats = async () => {
-    setLoading(true); setError(false)
-    try {
-      const response = await fetch('/api/admin/dashboard/stats')
+  const loadStats = () => fetch('/api/admin/dashboard/stats')
+    .then(async response => {
       if (!response.ok) throw new Error(`Dashboard stats returned ${response.status}`)
       setStats(await response.json())
-    } catch (cause) {
+    }).catch(cause => {
       console.error('[Dashboard:loadStats] No se pudieron cargar las métricas', cause); setError(true)
-    } finally { setLoading(false) }
-  }
+    }).finally(() => setLoading(false))
   useEffect(() => { void loadStats() }, [])
   return <div className={styles.shell}><AdminSidebar /><main className={styles.main}>
     {loading && <Loading />}
-    {!loading && error && <ErrorState onRetry={loadStats} />}
+    {!loading && error && <ErrorState onRetry={() => { setLoading(true); setError(false); return loadStats() }} />}
     {!loading && stats && !error && <Dashboard stats={stats} />}
   </main></div>
 }

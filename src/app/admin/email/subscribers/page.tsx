@@ -34,31 +34,20 @@ export default function SubscribersPage() {
 
   const fetchSubscribers = useCallback(async (nextCursor?: string) => {
     const isLoadMore = !!nextCursor
-    if (isLoadMore) {
-      setLoadingMore(true)
-    } else {
-      setLoading(true)
-    }
 
-    try {
-      const params = new URLSearchParams({ limit: '50' })
-      if (nextCursor) params.set('cursor', nextCursor)
-
-      const res = await fetch(`/api/admin/email/subscribers?${params}`)
-      const data = await res.json()
-
+    const params = new URLSearchParams({ limit: '50' })
+    if (nextCursor) params.set('cursor', nextCursor)
+    return fetch(`/api/admin/email/subscribers?${params}`).then(res => res.json()).then(data => {
       if (isLoadMore) {
         setSubscribers((prev) => [...prev, ...(data.data || [])])
       } else {
         setSubscribers(data.data || [])
       }
       setCursor(data.meta?.next_cursor || null)
-    } catch {
-      // silently fail
-    } finally {
+    }).catch(() => console.error('[Subscribers:load] No se pudieron cargar los suscriptores')).finally(() => {
       setLoading(false)
       setLoadingMore(false)
-    }
+    })
   }, [])
 
   const refreshCounts = useCallback(() => {
@@ -99,6 +88,7 @@ export default function SubscribersPage() {
       setAddSuccess(true)
       setAddEmail('')
       setAddName('')
+      setLoading(true)
       fetchSubscribers()
       refreshCounts()
       setTimeout(() => {
@@ -346,7 +336,7 @@ export default function SubscribersPage() {
               {cursor && !search && (
                 <div className="text-center py-6 border-t" style={{ borderTopColor: 'rgba(102, 45, 145, 0.15)' }}>
                   <button
-                    onClick={() => fetchSubscribers(cursor)}
+                    onClick={() => { setLoadingMore(true); void fetchSubscribers(cursor) }}
                     disabled={loadingMore}
                     className="px-6 py-3 rounded-lg font-bold transition-all border disabled:opacity-50 hover:scale-105"
                     style={{ borderColor: 'rgba(102, 45, 145, 0.3)', color: '#FCEE21' }}

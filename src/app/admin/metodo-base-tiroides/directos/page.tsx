@@ -15,16 +15,14 @@ export default function AdminThyroidLiveSessionsPage() {
   const [form, setForm] = useState({ title: '', topic: '', format: 'recorded', block: '1', date: '', videoUrl: '', summary: '' })
 
   const load = useCallback(async () => {
-    setLoading(true)
-    try {
-      const response = await fetch('/api/admin/metodo-base-tiroides/directos')
+    return fetch('/api/admin/metodo-base-tiroides/directos').then(async response => {
       const data = await response.json() as { sessions?: Lesson[]; spaceId?: string; error?: string }
       if (!response.ok) throw new Error(data.error ?? 'No se pudieron cargar los directos')
       setSessions(data.sessions ?? [])
       setSpaceId(data.spaceId ?? '')
-    } catch (caught) {
+    }).catch(caught => {
       setError(caught instanceof Error ? caught.message : 'No se pudieron cargar los directos')
-    } finally { setLoading(false) }
+    }).finally(() => setLoading(false))
   }, [])
 
   useEffect(() => { void load() }, [load])
@@ -36,6 +34,7 @@ export default function AdminThyroidLiveSessionsPage() {
       const data = await response.json() as { error?: string }
       if (!response.ok) throw new Error(data.error ?? 'No se pudo publicar')
       setForm({ title: '', topic: '', format: 'recorded', block: '1', date: '', videoUrl: '', summary: '' })
+      setLoading(true)
       await load()
     } catch (caught) { setError(caught instanceof Error ? caught.message : 'No se pudo publicar') }
     finally { setSaving(false) }

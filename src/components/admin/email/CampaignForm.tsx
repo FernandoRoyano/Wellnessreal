@@ -1,6 +1,6 @@
 'use client'
 
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState, useEffect, useMemo } from 'react'
 import { createCampaignSchema, type CreateCampaignData } from '@/lib/validations/campaign'
@@ -30,7 +30,7 @@ export default function CampaignForm() {
     register,
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<CreateCampaignData>({
     resolver: zodResolver(createCampaignSchema),
@@ -44,7 +44,7 @@ export default function CampaignForm() {
     },
   })
 
-  const contentValue = watch('content')
+  const contentValue = useWatch({ control, name: 'content' })
 
   // Generate HTML from template + vars
   const generatedHtml = useMemo(() => {

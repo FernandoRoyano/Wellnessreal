@@ -14,21 +14,13 @@ export default function GroupsPage() {
   const [error, setError] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
-  useEffect(() => {
-    fetchGroups()
-  }, [])
+  const fetchGroups = () => fetch('/api/admin/email/groups')
+    .then(res => res.json())
+    .then(data => setGroups(data.data || []))
+    .catch(() => setError('No se pudieron cargar los grupos.'))
+    .finally(() => setLoading(false))
 
-  const fetchGroups = async () => {
-    try {
-      const res = await fetch('/api/admin/email/groups')
-      const data = await res.json()
-      setGroups(data.data || [])
-    } catch {
-      // silently fail
-    } finally {
-      setLoading(false)
-    }
-  }
+  useEffect(() => { void fetchGroups() }, [])
 
   const handleDelete = async (groupId: string) => {
     if (!confirm('¿Eliminar este grupo? Esta acción no se puede deshacer.')) return

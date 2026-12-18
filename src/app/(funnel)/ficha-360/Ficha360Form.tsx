@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { ArrowLeft, ArrowRight, Check, Clock3, LoaderCircle, ShieldCheck } from 'lucide-react'
 import { MEAL_OPTIONS, MEAL_ROWS, SECTIONS, getVisibleQuestions, type AnswerValue, type FormAnswers, type Question } from './questions'
 
@@ -46,34 +46,37 @@ function QuestionField({ question, value, onChange }: { question: Question; valu
   )
 }
 
+const subscribe = () => () => {}
+type Draft = { answers?: FormAnswers; mealLocations?: Record<string, string>; sectionIndex?: number }
+
+function readDraft(): Draft {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') ?? {}
+  } catch {
+    return {}
+  }
+}
+
 export default function Ficha360Form() {
-  const [sectionIndex, setSectionIndex] = useState(0)
-  const [answers, setAnswers] = useState<FormAnswers>({ estres: '5' })
-  const [mealLocations, setMealLocations] = useState<Record<string, string>>({})
+  const hydrated = useSyncExternalStore(subscribe, () => true, () => false)
+  return hydrated ? <DraftForm /> : <p role="status">Cargando ficha…</p>
+}
+
+function DraftForm() {
+  const [draft] = useState(readDraft)
+  const [sectionIndex, setSectionIndex] = useState(Number.isInteger(draft.sectionIndex)
+    ? Math.max(0, Math.min(draft.sectionIndex ?? 0, SECTIONS.length - 1)) : 0)
+  const [answers, setAnswers] = useState<FormAnswers>(draft.answers ?? { estres: '5' })
+  const [mealLocations, setMealLocations] = useState<Record<string, string>>(draft.mealLocations ?? {})
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const [error, setError] = useState('')
-  const [hasLoadedDraft, setHasLoadedDraft] = useState(false)
 
   useEffect(() => {
+    if (status === 'success') return
     try {
-      const draft = localStorage.getItem(STORAGE_KEY)
-      if (draft) {
-        const parsed = JSON.parse(draft) as { answers?: FormAnswers; mealLocations?: Record<string, string>; sectionIndex?: number }
-        if (parsed.answers) setAnswers(parsed.answers)
-        if (parsed.mealLocations) setMealLocations(parsed.mealLocations)
-        if (typeof parsed.sectionIndex === 'number') setSectionIndex(Math.min(parsed.sectionIndex, SECTIONS.length - 1))
-      }
-    } catch {
-      localStorage.removeItem(STORAGE_KEY)
-    } finally {
-      setHasLoadedDraft(true)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!hasLoadedDraft || status === 'success') return
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, mealLocations, sectionIndex }))
-  }, [answers, mealLocations, sectionIndex, hasLoadedDraft, status])
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, mealLocations, sectionIndex }))
+    } catch { /* El formulario también funciona sin almacenamiento local. */ }
+  }, [answers, mealLocations, sectionIndex, status])
 
   const section = SECTIONS[sectionIndex]
   const visibleQuestions = useMemo(() => getVisibleQuestions(section, answers), [section, answers])
@@ -102,7 +105,7 @@ export default function Ficha360Form() {
       const response = await fetch('/api/ficha-360', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers: { ...answers, ubicacion_comidas: mealLocations } }) })
       const result = await response.json() as { error?: string }
       if (!response.ok) throw new Error(result.error || 'No se pudo enviar la ficha.')
-      localStorage.removeItem(STORAGE_KEY)
+      try { localStorage.removeItem(STORAGE_KEY) } catch { /* La entrega ya se confirmó. */ }
       setStatus('success')
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (submitError) {

@@ -32,7 +32,6 @@ export default function AdminMiembrosPage() {
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(() => {
-    setError(null)
     fetch('/api/admin/comunidad/members')
       .then(async (r) => {
         const body = await r.text()
@@ -40,6 +39,7 @@ export default function AdminMiembrosPage() {
         return JSON.parse(body)
       })
       .then((d) => {
+        setError(null)
         setMembers(d.members ?? [])
         setOnlineIds(d.onlineIds ?? [])
       })
