@@ -14,7 +14,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { anthropic, MODELO_IA } from '@/lib/anthropic'
 import { supabase } from '@/lib/supabase'
 import { METODO_BASE_KB } from '@/lib/metodo-base-kb'
-import { PROGRAMA_JSON_SCHEMA, type Programa } from '@/lib/programa-schema'
+import { PROGRAMA_JSON_SCHEMA } from '@/lib/programa-schema'
+import { parseProgramOutput } from '@/lib/program-output'
 import { getDefaultThyroidRoadmap, getThyroidBaseProgram, THYROID_ADAPTATION_RULES, THYROID_TEMPLATE_VERSION } from '@/lib/metodo-tiroides-template'
 import { recordThyroidFunnelEvent } from '@/lib/db/thyroid-funnel'
 import { stopCommunityPurchaseInvitations } from '@/lib/mailerlite'
@@ -235,10 +236,10 @@ la herramienta 'entregar_programa'.
     })
 
     const bloque = respuesta.content.find((c) => c.type === 'tool_use')
-    if (!bloque || bloque.type !== 'tool_use') {
+    if (!bloque || bloque.type !== 'tool_use' || bloque.name !== 'entregar_programa' || respuesta.stop_reason !== 'tool_use') {
       throw new Error('La IA no devolvió el programa en el formato esperado.')
     }
-    const programa = bloque.input as Programa
+    const programa = parseProgramOutput(bloque.input)
     if (isThyroidProgram) programa.vision_12_semanas = getDefaultThyroidRoadmap()
 
     // --- 5) Guardar una nueva versiÃ³n vigente y conservar el historial ---

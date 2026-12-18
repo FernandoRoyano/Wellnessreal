@@ -8,7 +8,8 @@
 import { anthropic, MODELO_IA } from '@/lib/anthropic'
 import { supabase } from '@/lib/supabase'
 import { METODO_BASE_KB } from '@/lib/metodo-base-kb'
-import { AJUSTE_JSON_SCHEMA, type Ajuste } from '@/lib/programa-schema'
+import { AJUSTE_JSON_SCHEMA } from '@/lib/programa-schema'
+import { parseAdjustmentOutput } from '@/lib/program-output'
 import { construirContextoCliente } from '@/lib/cliente-memoria'
 import { queueProgramReview } from '@/lib/thyroid-lifecycle'
 
@@ -81,10 +82,10 @@ junto con 'resumen_cambios': una lista breve de qué has cambiado y por qué, en
   })
 
   const bloque = respuesta.content.find((c) => c.type === 'tool_use')
-  if (!bloque || bloque.type !== 'tool_use') {
+  if (!bloque || bloque.type !== 'tool_use' || bloque.name !== 'entregar_ajuste' || respuesta.stop_reason !== 'tool_use') {
     throw new Error('La IA no devolvió el ajuste en el formato esperado.')
   }
-  const { programa, resumen_cambios } = bloque.input as Ajuste
+  const { programa, resumen_cambios } = parseAdjustmentOutput(bloque.input)
   programa.vision_12_semanas ??= ctx.programaVigente.programa.vision_12_semanas
   const nuevaVersion = ctx.programaVigente.version + 1
 
