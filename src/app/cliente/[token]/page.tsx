@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import StatusTracker from '@/components/cliente/StatusTracker'
 import ContractSection from '@/components/cliente/ContractSection'
@@ -31,26 +31,24 @@ export default function ClienteProposalPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const fetchProposal = async () => {
-    try {
-      const res = await fetch(`/api/cliente/${token}`)
+  const fetchProposal = useCallback((signal?: AbortSignal) => {
+    return fetch(`/api/cliente/${token}`, { signal }).then(async res => {
       if (!res.ok) {
         setError('Propuesta no encontrada')
         return
       }
       const data = await res.json()
-      setProposal(data.proposal)
-    } catch {
-      setError('Error al cargar la propuesta')
-    } finally {
-      setLoading(false)
-    }
-  }
+      if (!signal?.aborted) { setProposal(data.proposal); setError('') }
+    }).catch(() => {
+      if (!signal?.aborted) setError('Error al cargar la propuesta')
+    }).finally(() => { if (!signal?.aborted) setLoading(false) })
+  }, [token])
 
   useEffect(() => {
-    fetchProposal()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token])
+    const controller = new AbortController()
+    void fetchProposal(controller.signal)
+    return () => controller.abort()
+  }, [fetchProposal])
 
   if (loading) {
     return (
@@ -134,7 +132,7 @@ export default function ClienteProposalPage() {
             <ContractSection
               contractText={proposal.contractText}
               token={token}
-              onSigned={fetchProposal}
+              onSigned={() => fetchProposal()}
             />
           </div>
         )}
@@ -145,7 +143,7 @@ export default function ClienteProposalPage() {
             <PaymentSection
               token={token}
               price={proposal.price}
-              onTransferMarked={fetchProposal}
+              onTransferMarked={() => fetchProposal()}
             />
           </div>
         )}
