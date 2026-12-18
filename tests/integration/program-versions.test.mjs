@@ -33,7 +33,8 @@ test('PostgreSQL aislado: permisos, rollback, concurrencia y restauración de pr
     '--locale=C', '--encoding=UTF8', '--no-sync')
   // Sin tuberías heredadas: en Windows el servidor las mantendría abiertas.
   execFileSync(binary('pg_ctl'), ['-D', dir, '-l', join(root, 'postgres.log'), '-o',
-    `-h 127.0.0.1 -p ${port}`, '-w', 'start'], { stdio: 'ignore', env, windowsHide: true })
+    `-h 127.0.0.1 -p ${port} ${process.platform === 'win32' ? '' : `-k "${root}"`}`, '-w', 'start'],
+  { stdio: 'ignore', env, windowsHide: true })
   started = true
   const sql = async (statement, db = 'postgres') =>
     (await run('psql', '-XqAt', '-d', db, '-v', 'ON_ERROR_STOP=1', '-c', statement)).stdout.trim()
