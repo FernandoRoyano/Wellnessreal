@@ -38,11 +38,22 @@ test('PostgreSQL aislado: permisos, rollback, concurrencia y restauración de pr
   started = true
   const sql = async (statement, db = 'postgres') =>
     (await run('psql', '-XqAt', '-d', db, '-v', 'ON_ERROR_STOP=1', '-c', statement)).stdout.trim()
-  await sql('create role anon; create role authenticated; create role service_role bypassrls')
-  for (const migration of ['20260619_onboarding_ia', '20261218_program_versions']) {
+  await sql(`create role anon; create role authenticated; create role service_role bypassrls;
+    create table member_profiles (id uuid primary key)`)
+  for (const migration of ['20260619_onboarding_ia', '20260720_asesoria_grupal', '20261218_program_versions']) {
     await run('psql', '-Xq', '-v', 'ON_ERROR_STOP=1', '-f', `supabase/migrations/${migration}.sql`)
   }
   await sql('grant select,insert,update on all tables in schema public to service_role; grant select on all tables in schema public to anon, authenticated')
+  await run('psql', '-Xq', '-v', 'ON_ERROR_STOP=1', '-f', 'supabase/migrations/20261219_thyroid_payments.sql')
+  const application = randomUUID()
+  await sql(`insert into asesoria_solicitudes(id,nombre,email) values ('${application}','Test','test@example.com')`)
+  const receipt = `set role service_role; insert into thyroid_payments
+    (session_id,event_id,application_id,installment,amount_cents,currency,paid_at)
+    values ('cs_test','evt_test','${application}',1,10000,'eur',now()) on conflict (session_id) do nothing`
+  await sql(receipt)
+  await sql(receipt)
+  assert.equal(await sql('select count(*) from thyroid_payments'), '1')
+  assert.equal(await sql("select has_table_privilege('service_role','thyroid_payments','UPDATE,DELETE')"), 'f')
   const onboarding = randomUUID()
   const client = randomUUID()
   await sql(`insert into onboarding_respuestas(id,nombre,email,objetivo_principal) values ('${onboarding}','Test','test@example.com','Test');
@@ -51,6 +62,7 @@ test('PostgreSQL aislado: permisos, rollback, concurrencia y restauración de pr
   const original = await sql(`set role service_role; ${generate}`)
   assert.equal(await sql('select estado from onboarding_respuestas'), 'generado')
   for (const role of ['anon', 'authenticated']) {
+    assert.equal(await sql(`select has_table_privilege('${role}','thyroid_payments','SELECT,INSERT,UPDATE,DELETE')`), 'f')
     assert.equal(await sql(`set role ${role}; select count(*) from programas_generados`), '0')
     assert.equal(await sql(`select has_function_privilege('${role}', 'save_program_version(uuid,uuid,jsonb,text,text,jsonb,uuid,boolean,integer)', 'execute')`), 'f')
   }
@@ -69,4 +81,5 @@ test('PostgreSQL aislado: permisos, rollback, concurrencia y restauración de pr
   await sql('create database restored')
   await run('pg_restore', '--exit-on-error', '-d', 'restored', dump)
   assert.equal(await sql(check, 'restored'), '2|1|2|4|2')
+  assert.equal(await sql('select count(*) from thyroid_payments', 'restored'), '1')
 })

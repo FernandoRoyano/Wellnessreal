@@ -27,6 +27,13 @@ export async function POST(request: NextRequest) {
 
     if (error || !application) return NextResponse.json({ error: 'Solicitud no encontrada' }, { status: 404 })
     const isSecondInstallment = parsed.data.paymentPlan === 'installment_2'
+    const { data: receipts, error: receiptError } = await supabase.from('thyroid_payments')
+      .select('installment').eq('application_id', application.id)
+    if (receiptError) throw new Error('[Stripe:checkout] No se pudieron verificar los cobros')
+    if (application.notas?.includes('[payment:installments:2]') || application.notas?.includes('[payment:one_time]') ||
+      receipts?.some(receipt => !isSecondInstallment || receipt.installment !== 1)) {
+      return NextResponse.json({ error: 'Ya existe un pago. Revisa los cobros antes de continuar.' }, { status: 409 })
+    }
     const hasFirstInstallment = application.notas?.includes('[payment:installments:1]')
     if (isSecondInstallment && (application.estado !== 'pagada' || !hasFirstInstallment)) {
       return NextResponse.json({ error: 'El segundo pago solo puede generarse después de confirmar el primero.' }, { status: 409 })

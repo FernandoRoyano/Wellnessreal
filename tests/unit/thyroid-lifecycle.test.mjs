@@ -26,6 +26,7 @@ function fixture({ resend = true } = {}) {
     static now() { return now }
   }
   const tables = {
+    thyroid_payments: [],
     asesoria_solicitudes: [{ id: 'application-1', nombre: 'Ana <script>', email: 'ana@example.com', estado: 'pagada', member_id: 'member-1', notas: '[payment:one_time]' }],
     cliente_perfil: [{ id: 'client-1', email: 'ana@example.com', acceso_manual: true, pagado_en: null, estado_programa: 'activo' }],
     programas_generados: [{ id: 'program-1', cliente_id: 'client-1', vigente: true, revisado: true, revisado_en: new Clock().toISOString(), cliente: { email: 'ana@example.com' } }],
@@ -48,6 +49,12 @@ function fixture({ resend = true } = {}) {
       like(field) { filters.push((row) => row[field]?.includes('[lifecycle:v1:')); return this },
       update(value) { patch = value; return this },
       insert(value) { insert = value; return this },
+      upsert(value, options) {
+        assert.equal(options.onConflict, 'session_id')
+        assert.equal(options.ignoreDuplicates, true)
+        if (!tables[table].some(row => row.session_id === value.session_id)) insert = value
+        return this
+      },
       async execute(single) {
         if (insert) tables[table].push(structuredClone(insert))
         const rows = tables[table].filter((row) => filters.every((filter) => filter(row))).slice(start, end + 1)
@@ -242,7 +249,7 @@ test('los correos escapan el nombre y no inventan citas ni renovaciones', () => 
 function webhook(f, session, stopInvitations = async () => {}) {
   return load('src/app/api/stripe/webhook/route.ts', {
     'next/server': { NextResponse: Response },
-    '@/lib/stripe': { getStripe: () => ({ webhooks: { constructEvent: () => ({ id: 'evt-test', created: Math.floor(f.Clock.now() / 1000), type: 'checkout.session.completed', data: { object: session } }) } }) },
+    '@/lib/stripe': { getStripe: () => ({ webhooks: { constructEvent: () => ({ id: 'evt-test', created: Math.floor(f.Clock.now() / 1000), type: 'checkout.session.completed', data: { object: { id: 'cs_test', currency: 'eur', amount_total: 10000, ...session } } }) } }) },
     '@/lib/supabase': { supabase: f.supabase }, '@/lib/asesoria-notes': f.notes,
     '@/lib/thyroid-lifecycle': f.lifecycle,
     '@/lib/mailerlite': { stopCommunityPurchaseInvitations: stopInvitations },
@@ -258,6 +265,7 @@ test('el webhook omite pagos pendientes y rechaza cuotas desconocidas antes de d
   assert.equal((await webhook(f, { payment_status: 'unpaid', metadata }).POST(request())).status, 200)
   assert.equal((await webhook(f, { payment_status: 'paid', metadata }).POST(request())).status, 500)
   assert.equal(f.application.estado, 'aceptada')
+  assert.equal(f.tables.thyroid_payments.length, 0)
   assert.equal(f.sent.length, 0)
 })
 
@@ -274,6 +282,9 @@ test('el webhook repetido del pago inicial conserva la fecha y una sola bienveni
   assert.equal(f.application.estado, 'pagada')
   assert.equal(f.sent.length, 1)
   assert.equal(f.tables.cliente_perfil[0].pagado_en, date)
+  assert.equal(f.tables.thyroid_payments.length, 1)
+  assert.equal(f.tables.thyroid_payments[0].amount_cents, 10000)
+  assert.equal(f.tables.thyroid_payments[0].installment, 1)
   assert.match(f.application.notas, /payment:installments:1/)
 })
 

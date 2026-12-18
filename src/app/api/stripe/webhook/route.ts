@@ -67,8 +67,10 @@ export async function POST(request: NextRequest) {
 
         if (session.metadata?.kind === 'metodo_tiroides') {
           const applicationId = session.metadata.asesoria_id
-          if (!applicationId) throw new Error('[Stripe:payment] Solicitud ausente')
-          if (applicationId) {
+          if (!applicationId || !session.id || session.currency !== 'eur' || !session.amount_total || session.amount_total < 0) {
+            throw new Error('[Stripe:payment] Recibo incompleto')
+          }
+          {
             const paymentPlan = session.metadata.payment_plan ?? 'one_time'
             const installmentIndex = session.metadata.installment_index ?? '0'
             if (paymentPlan === 'installments' ? !['1', '2'].includes(installmentIndex)
@@ -78,6 +80,17 @@ export async function POST(request: NextRequest) {
             const paymentMarker = paymentPlan === 'installments'
               ? `[payment:installments:${installmentIndex}]`
               : '[payment:one_time]'
+            // Un reintento puede completar la activación aunque el recibo ya exista.
+            const { error: receiptError } = await supabase.from('thyroid_payments').upsert({
+              session_id: session.id,
+              event_id: event.id,
+              application_id: applicationId,
+              installment: Number(installmentIndex),
+              amount_cents: session.amount_total,
+              currency: session.currency,
+              paid_at: paidAt,
+            }, { onConflict: 'session_id', ignoreDuplicates: true })
+            if (receiptError) throw new Error('[Stripe:payment] No se pudo guardar el recibo')
             const application = await mutateApplication(applicationId, (current) => {
               const existingNotes = current.notas?.trim() ?? ''
               if (existingNotes.includes(paymentMarker)) return null

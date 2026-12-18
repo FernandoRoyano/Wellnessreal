@@ -102,6 +102,10 @@ export async function GET(request: NextRequest) {
 }
 
 async function sendReminder(application: { id: string; email: string; nombre: string }) {
+  const { data: receipts, error } = await supabase.from('thyroid_payments')
+    .select('installment').eq('application_id', application.id)
+  if (error) throw new Error('[ThyroidInstallments:payment] No se pudieron verificar los cobros')
+  if (receipts?.some(receipt => receipt.installment !== 1)) return false
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_BASE_URL || 'https://wellnessreal.es'
   const session = await getStripe().checkout.sessions.create(
