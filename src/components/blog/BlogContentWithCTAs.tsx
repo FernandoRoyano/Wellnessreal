@@ -1,5 +1,6 @@
 'use client'
 import { CommunityLink } from '@/components/comunidad/CommunityLink'
+import { fatigueEntry } from '@/lib/community-entry'
 
 import Link from 'next/link'
 import { trackBlogCtaClick } from '@/lib/analytics'
@@ -16,7 +17,15 @@ interface Props {
 
 /** Primer CTA (~30%): captar el email con el lead magnet adecuado. */
 function GuideCtaBanner({ isThyroid, sourceSlug }: { isThyroid?: boolean; sourceSlug: string }) {
-  const cfg = isThyroid
+  const offerLesson = isThyroid && ['hashimoto-entrenamiento-fuerza', 'cansancio-e-hipotiroidismo'].includes(sourceSlug)
+  const cfg = offerLesson
+    ? {
+        eyebrow: 'Lección gratuita · Comunidad Tiroides',
+        title: '¿Cómo adaptarías la sesión de hoy?',
+        desc: 'Con un ejemplo de fuerza, aprende cuándo mantener la sesión, acortarla o descansar. Accede con tu correo.',
+        href: fatigueEntry,
+      }
+    : isThyroid
     ? {
         eyebrow: 'Comunidad gratuita',
         title: 'Lleva estas ideas a una primera semana posible',
@@ -39,7 +48,7 @@ function GuideCtaBanner({ isThyroid, sourceSlug }: { isThyroid?: boolean; source
           <h3 className="text-lg font-bold text-white mb-1">{cfg.title}</h3>
           <p className="text-sm text-gray-400">{cfg.desc}</p>
         </div>
-        {isThyroid ? <CommunityLink href={cfg.href} source="blog_inline" className="btn-brand flex-shrink-0 px-6 py-3 text-sm">Entrar gratis</CommunityLink> : <Link
+        {isThyroid ? <CommunityLink href={cfg.href} source={offerLesson ? 'blog_inline_lesson' : 'blog_inline'} className="btn-brand flex-shrink-0 px-6 py-3 text-sm">{offerLesson ? 'Ver la lección gratis' : 'Entrar gratis'}</CommunityLink> : <Link
           href={withArticleSource(cfg.href, sourceSlug)}
           onClick={() => trackBlogCtaClick(sourceSlug, cfg.href, 'inline')}
           className="flex-shrink-0 px-6 py-3 rounded-lg font-bold text-sm transition hover:scale-105"

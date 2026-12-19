@@ -7,6 +7,7 @@ import { supabaseConfigStatus } from '@/lib/supabase-env'
 import { EntrarForm } from './EntrarForm'
 import styles from './entrar.module.css'
 import { safeInternalPath } from '@/lib/safe-redirect'
+import { fatigueLesson } from '@/lib/community-entry'
 
 export const metadata: Metadata = {
   title: 'Entrar · Comunidad Tiroides',
@@ -23,6 +24,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 export default async function EntrarPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
   const { error, next: destination } = await searchParams
   const next = safeInternalPath(destination, '/comunidad')
+  const lesson = next === fatigueLesson
   const member = await getSessionMember()
   if (member) redirect(next)
 
@@ -36,8 +38,16 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
           <Image src="/images/logos/WR_AUX_normal_bg.png" alt="WellnessReal" width={4167} height={507} priority className={styles.logo} />
           <div className={styles.copy}>
             <p>Comunidad gratuita · Tiroides</p>
-            <h1>No entras a otro grupo.<br /><span>Entras a un recorrido.</span></h1>
-            <p className={styles.lead}>Para mujeres con hipotiroidismo o Hashimoto que quieren entender cómo organizar la fuerza y los hábitos. Lecciones, herramientas y preguntas generales, a tu ritmo.</p>
+            <h1>{lesson ? <>¿Entreno hoy<br /><span>si estoy cansada?</span></> : <>Entrenar con<br /><span>hipotiroidismo</span></>}</h1>
+            <p className={styles.lead}>{lesson
+              ? 'Si tienes hipotiroidismo o Hashimoto, esta lección te ayuda a decidir cuándo seguir con tu sesión de fuerza, acortarla o descansar.'
+              : 'Aprende a organizar dos días de fuerza, adaptar el entrenamiento cuando tienes menos energía y preparar tus preguntas sobre hipotiroidismo o Hashimoto.'}</p>
+            <div className={styles.example}>
+              <strong>{lesson ? 'Un ejemplo para hoy' : 'Una idea para esta semana'}</strong>
+              {lesson ? <><p>Si solo notas algo de cansancio y te encuentras bien, calienta suave de 5 a 10 minutos. Si te mueves con comodidad pero sigues baja de energía, prueba una serie en lugar de dos por ejercicio.</p>
+                <p>Ante mareo, dolor preocupante o agotamiento inusual, para y busca orientación sanitaria.</p></> :
+                <p>Reserva dos huecos en tu agenda. Para el día que tengas menos tiempo, deja preparados dos ejercicios que ya conozcas. Dentro encontrarás un planificador para organizarlo.</p>}
+            </div>
             <a href="#community-access" className={styles.quickAccess}>Ir al acceso gratuito</a>
           </div>
 
@@ -47,20 +57,14 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
             <div><MessageCircle size={18} /><span><strong>Compartir</strong><small>Preguntas y apoyo sin juicios.</small></span></div>
           </div>
         </div>
-        <div className={styles.visual} aria-hidden="true">
-          <Image src="/community/fuerza-en-casa.webp" alt="" width={900} height={600} className={styles.visualMain} />
-          <Image src="/community/alimentacion-practica.webp" alt="" width={420} height={300} className={styles.visualInset} />
-          <span>Una cosa cada vez.</span>
-        </div>
       </section>
 
       <section id="community-access" className={styles.access}>
         <div className={styles.mobileLogo}><Image src="/images/logos/WR_AUX_normal_bg.png" alt="WellnessReal" width={4167} height={507} priority /></div>
         <div className={styles.accessInner}>
-          <p className={styles.kicker}>Tu acceso a la comunidad</p>
-          <h2>Entra con tu email.</h2>
-          <p className={styles.intro}>Si ya eres miembro, utiliza el mismo correo con el que te registraste. Si es tu primera vez, ese correo creará tu acceso.</p>
-          <p className={styles.intro}>En tu primera visita podrás leer la bienvenida, elegir una lección y reservar dos momentos posibles en el planificador semanal. Método BASE Tiroides es un programa de pago independiente.</p>
+          <p className={styles.kicker}>Acceso gratuito · Sin contraseña</p>
+          <h2>{lesson ? 'Abre la lección' : 'Entra en la comunidad'}</h2>
+          <p className={styles.intro}>{lesson ? 'Confirma el enlace que recibirás para ir a «Entrenar cuando estás cansada».' : 'Recibe por correo tu enlace a las lecciones, el planificador y el foro.'} Si ya eres miembro, usa tu correo habitual.</p>
           {cfg.ok ? <EntrarForm errorMessage={errorMessage} next={next} /> : <ConfigError missing={cfg.missing} />}
           <p className={styles.formNote}>Tu email se utiliza para darte acceso. La suscripción a ideas y ofertas por correo se elige por separado dentro de la comunidad. <a href="/privacidad">Privacidad</a>.</p>
           <ol className={styles.steps} aria-label="Cómo funciona el acceso">
@@ -68,6 +72,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
             <li><span>2</span><p>Abre el enlace que recibirás</p></li>
             <li><span>3</span><p>Confirma y entra</p></li>
           </ol>
+          <p className={styles.formNote}>Puedes leer sin participar en el foro. Método BASE Tiroides es un programa de pago independiente.</p>
         </div>
       </section>
     </main>
