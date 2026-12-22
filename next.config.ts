@@ -12,7 +12,8 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' https:",
   "frame-src 'self' https://www.youtube.com https://player.vimeo.com https://js.stripe.com https://hooks.stripe.com",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://*.vercel-insights.com https://www.facebook.com https://analytics.tiktok.com",
+  // GA4 envía por region1.analytics.google.com: sin el comodín la CSP bloquea la recogida.
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://*.vercel-insights.com https://www.facebook.com https://analytics.tiktok.com",
   "worker-src 'self' blob:",
 ].join('; ')
 

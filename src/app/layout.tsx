@@ -6,6 +6,7 @@ import PrivacyAnalytics from '@/components/analytics/PrivacyAnalytics'
 import JsonLd, { organizationSchema } from '@/components/seo/JsonLd'
 import WhatsAppBubble from '@/components/common/WhatsAppBubble'
 import TrackingScripts from '@/components/analytics/TrackingScripts'
+import PageViewTracker from '@/components/analytics/PageViewTracker'
 import './globals.css'
 
 const montserrat = Montserrat({
@@ -102,7 +103,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               strategy="afterInteractive"
             />
             <Script id="gtag-init" strategy="afterInteractive">
-              {`if(!location.pathname.startsWith('/comunidad')){gtag('js',new Date());var r;try{var u=new URL(document.referrer);r=u.origin+u.pathname;}catch(e){}gtag('config','${GA_ID}',{page_location:location.origin+location.pathname,page_referrer:r});}`}
+              {`if(!location.pathname.startsWith('/comunidad')){gtag('js',new Date());gtag('config','${GA_ID}',{send_page_view:false});}`}
             </Script>
           </>
         )}
@@ -111,6 +112,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Suspense fallback={null}>
           <TrackingScripts />
         </Suspense>
+        <PageViewTracker />
         {children}
         <WhatsAppBubble />
         <PrivacyAnalytics />
