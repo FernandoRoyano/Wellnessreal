@@ -11,6 +11,20 @@ const source = ts.transpileModule(fs.readFileSync('src/lib/blog-content.ts', 'ut
 vm.runInNewContext(source, { module: compiled, exports: compiled.exports })
 const { splitBlogSections } = compiled.exports
 
+test('search combines fields, ignores accents and requires every term', () => {
+  const { matchesBlogSearch } = compiled.exports
+  assert.ok(matchesBlogSearch(['Nutrición', null, 'Fuerza'], ' fuerza  NUTRICION '))
+  assert.equal(matchesBlogSearch(['Fuerza'], 'fuerza tiroides'), false)
+})
+
+test('index uses plain text without modifying original anchors', () => {
+  const html = '<p>Intro</p><h2 id="old">Uno &amp; <em>dos</em></h2>'
+  const sections = splitBlogSections(html)
+  assert.equal(compiled.exports.sectionTitle(sections[0]), undefined)
+  assert.equal(compiled.exports.sectionTitle(sections[1]), 'Uno & dos')
+  assert.equal(sections.join(''), html)
+})
+
 test('keeps a list with its introduction and an image with its caption', () => {
   const section = '<h2>Questions</h2><p>Before hiring:</p><ul><li>When?</li></ul><p><img src="a.webp"></p><p><em>Caption</em></p>'
   const chunks = splitBlogSections(`<p>Intro</p>${section}<h2>Next</h2><p>More</p>`)

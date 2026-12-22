@@ -16,18 +16,21 @@ interface BlogFiltersProps {
   selectedCategory: string
   page: number
   totalPages: number
+  term: string
+  total: number
 }
 
-export default function BlogFilters({ posts, categories, selectedCategory, page, totalPages }: BlogFiltersProps) {
+export default function BlogFilters({ posts, categories, selectedCategory, page, totalPages, term, total }: BlogFiltersProps) {
   const router = useRouter()
   const [filtersOpen, setFiltersOpen] = useState(false)
   const filtersId = useId()
   const filtersToggle = useRef<HTMLButtonElement>(null)
   const allCategories = [{ slug: '', title: 'Todos' }, ...categories]
   const selectedTitle = allCategories.find(category => category.slug === selectedCategory)?.title ?? 'Todos'
-  const urlFor = (category: string, number = 1) => {
+  const urlFor = (category: string, number = 1, search = term) => {
     const params = new URLSearchParams()
     if (category) params.set('categoria', category)
+    if (search) params.set('q', search)
     if (number > 1) params.set('pagina', String(number))
     return `/blog${params.size ? `?${params}` : ''}`
   }
@@ -35,6 +38,25 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
   return (
     <>
       {/* ═══════ Filtros ═══════ */}
+      <div className="bg-brand-deep px-4 pb-6">
+        <form role="search" action="/blog" className="mx-auto flex max-w-xl gap-2"
+          onSubmit={event => {
+            event.preventDefault()
+            const value = new FormData(event.currentTarget).get('q')
+            router.push(urlFor(selectedCategory, 1, String(value ?? '').trim()), { scroll: false })
+          }}>
+          {selectedCategory && <input type="hidden" name="categoria" value={selectedCategory} />}
+          <input key={term} type="search" name="q" maxLength={80} defaultValue={term}
+            aria-label="Buscar artículos" placeholder="Buscar artículos…"
+            className="min-w-0 flex-1 rounded-xl border border-border-strong bg-brand-night px-4 text-base text-white focus:border-accent" />
+          <button type="submit" className="btn-brand min-h-11 px-4">Buscar</button>
+        </form>
+        <p role="status" className="text-center text-sm text-muted">
+          {term && <span className="mt-3 block break-words">{total} {total === 1 ? 'resultado' : 'resultados'} para «{term}».{' '}
+            <Link href={urlFor(selectedCategory, 1, '')} scroll={false} className="text-accent underline">Limpiar búsqueda</Link>
+          </span>}
+        </p>
+      </div>
       <section aria-label="Filtros del blog" className="relative bg-brand-dusk py-2 md:py-6 border-y border-border-subtle sticky top-20 md:top-24 z-20 backdrop-blur-sm">
         <Container>
           <button
@@ -82,14 +104,14 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
       </section>
 
       {/* ═══════ Posts ═══════ */}
-      <section className="relative py-fluid-xl bg-brand-deep">
+      <section className="relative pt-6 pb-fluid-xl bg-brand-deep">
         <Container>
           {posts.length === 0 ? (
             <div className="text-center py-fluid-lg max-w-md mx-auto space-y-4">
               <div className="w-14 h-14 rounded-2xl bg-accent-muted border border-border-subtle flex items-center justify-center mx-auto">
                 <FileText className="w-6 h-6 text-muted" />
               </div>
-              <p className="text-fluid-lg text-muted">No hay artículos en esta categoría todavía.</p>
+              <p className="text-fluid-lg text-muted">{term ? 'Prueba con menos palabras o cambia de categoría.' : 'No hay artículos en esta categoría todavía.'}</p>
               <button
                 onClick={() => router.push('/blog', { scroll: false })}
                 className="btn-ghost text-fluid-sm px-6 py-2.5"
@@ -99,7 +121,7 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {posts.map((post) => (
+              {posts.map((post, index) => (
                 <article
                   key={post.id}
                   className="surface-card hover-lift rounded-2xl overflow-hidden group flex flex-col"
@@ -107,7 +129,9 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
                   <div className="relative h-48 bg-brand-night overflow-hidden">
                     {post.main_image_url ? (
                       <Image
-                        src={post.main_image_url}
+                        src={thumbnail(post.main_image_url)}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        fetchPriority={index === 0 ? 'high' : 'auto'}
                         alt={post.main_image_alt || post.title}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -178,4 +202,12 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
       </section>
     </>
   )
+}
+
+const editorial = 'https://htkqpdaiscaytwuejmfa.supabase.co/storage/v1/object/public/media/blog/editorial/2026-12-19/'
+const covers = new Set(['equilibrio-prevenir-caidas.webp', 'biotina-analitica-tiroides.webp', 'pasos-diarios-longevidad.webp', 'hashimoto-entrenamiento-fuerza.webp'])
+
+function thumbnail(src: string) {
+  const file = src.slice(editorial.length)
+  return src.startsWith(editorial) && covers.has(file) ? `/blog/thumbs/${file}` : src
 }

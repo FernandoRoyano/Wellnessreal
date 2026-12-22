@@ -1,3 +1,14 @@
+export function matchesBlogSearch(fields: (string | null | undefined)[], query: string) {
+  const normalize = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+  const text = normalize(fields.join(' '))
+  return normalize(query).trim().split(/\s+/).every(word => text.includes(word))
+}
+
+export function sectionTitle(section: string) {
+  const heading = /^\s*<h2\b[^>]*>([\s\S]*?)<\/h2\s*>/i.exec(section)?.[1]
+  return heading?.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim()
+}
+
 const VOID_ELEMENTS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'])
 
 /** Mantiene listas, tablas, imágenes y pies dentro de su sección original. */

@@ -35,7 +35,7 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
     <main className={styles.page}>
       <section className={styles.story} aria-label="Comunidad Tiroides WellnessReal">
         <div className={styles.storyInner}>
-          <Image src="/images/logos/WR_AUX_normal_bg.png" alt="WellnessReal" width={4167} height={507} priority className={styles.logo} />
+          <Image src="/images/logos/wr-640.webp" alt="WellnessReal" width={640} height={78} priority className={styles.logo} />
           <div className={styles.copy}>
             <p>Comunidad gratuita · Tiroides</p>
             <h1>{lesson ? <>¿Entreno hoy<br /><span>si estoy cansada?</span></> : <>Entrenar con<br /><span>hipotiroidismo</span></>}</h1>
@@ -60,11 +60,11 @@ export default async function EntrarPage({ searchParams }: { searchParams: Promi
       </section>
 
       <section id="community-access" className={styles.access}>
-        <div className={styles.mobileLogo}><Image src="/images/logos/WR_AUX_normal_bg.png" alt="WellnessReal" width={4167} height={507} priority /></div>
+        <div className={styles.mobileLogo}><Image src="/images/logos/wr-640.webp" alt="WellnessReal" width={640} height={78} priority /></div>
         <div className={styles.accessInner}>
-          <p className={styles.kicker}>Acceso gratuito · Sin contraseña</p>
+          <p className={styles.kicker}>Tiroides · Acceso gratuito</p>
           <h2>{lesson ? 'Abre la lección' : 'Entra en la comunidad'}</h2>
-          <p className={styles.intro}>{lesson ? 'Confirma el enlace que recibirás para ir a «Entrenar cuando estás cansada».' : 'Recibe por correo tu enlace a las lecciones, el planificador y el foro.'} Si ya eres miembro, usa tu correo habitual.</p>
+          <p className={styles.intro}>{lesson ? 'Confirma el enlace que recibirás para ir a «Entrenar cuando estás cansada».' : 'Recibe por correo tu enlace a las lecciones, el planificador y el foro.'} Entra sin contraseña. Si ya eres miembro, usa tu correo habitual.</p>
           {cfg.ok ? <EntrarForm errorMessage={errorMessage} next={next} /> : <ConfigError missing={cfg.missing} />}
           <p className={styles.formNote}>Tu email se utiliza para darte acceso. La suscripción a ideas y ofertas por correo se elige por separado dentro de la comunidad. <a href="/privacidad">Privacidad</a>.</p>
           <ol className={styles.steps} aria-label="Cómo funciona el acceso">

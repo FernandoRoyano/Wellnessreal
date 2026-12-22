@@ -118,7 +118,7 @@ export default async function TiroidesPage({ searchParams }: {
         ])}
       />
       {/* ═══════════════ HERO + TEST ═══════════════ */}
-      <section className="relative overflow-hidden bg-brand-deep py-8 lg:py-[clamp(3.5rem,7vw,6.5rem)]">
+      <section className="relative overflow-hidden bg-brand-deep py-5 sm:py-8 lg:py-[clamp(3.5rem,7vw,6.5rem)]">
         <div className="absolute inset-0 bg-radial-accent opacity-60" />
         <div className="absolute inset-0 bg-grid-soft opacity-40" />
         <div className="absolute -right-24 top-16 h-96 w-96 rounded-full bg-accent/10 blur-[100px]" />
@@ -133,16 +133,15 @@ export default async function TiroidesPage({ searchParams }: {
                 </span>
               </div>
 
-              <h1 className="headline text-[clamp(2.7rem,13vw,3.5rem)] leading-[0.98] text-white animate-fade-up lg:text-fluid-5xl lg:leading-[1.1]">
+              <h1 className="headline text-[clamp(1.8rem,8vw,3.5rem)] leading-[1.05] text-white animate-fade-up lg:text-fluid-5xl lg:leading-[1.1]">
                 Test de hábitos
                 <br />
                 <span className="text-gradient-brand">con hipotiroidismo.</span>
               </h1>
 
               <p className="max-w-2xl text-sm text-muted leading-relaxed lg:text-fluid-lg">
-                Si tienes hipotiroidismo o Hashimoto, el entrenamiento no debería sumar más
-                confusión. Aquí puedes entender mejor el contexto y descubrir qué merece la pena
-                priorizar ahora, sin comprar ningún programa.
+                <span className="sm:hidden">Para hipotiroidismo o Hashimoto. Orientativo, sin diagnóstico.</span>
+                <span className="hidden sm:inline">Si tienes hipotiroidismo o Hashimoto, descubre qué hábitos priorizar para entrenar y descansar mejor. Es una orientación, no un diagnóstico.</span>
               </p>
 
               <ul className="hidden space-y-3 lg:block">

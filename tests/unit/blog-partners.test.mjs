@@ -32,6 +32,7 @@ const posts = [slug, 'entrenamiento-habitual'].map(slug => ({
 const db = { getPostBySlug: async slug => posts.find(post => post.slug === slug), getAllPosts: async () => posts, getRelatedPosts: async () => [] }
 const Link = ({ children, href }) => React.createElement('a', { href }, children)
 const articleDependencies = {
+  '@/lib/community-entry': load('src/lib/community-entry.ts'),
   '@/lib/article-attribution': load('src/lib/article-attribution.ts'),
   '@/components/comunidad/CommunityLink': { CommunityLink: Link },
   'next/link': Link,

@@ -57,7 +57,7 @@ export default function Header() {
             }
           >
             <Image
-              src="/images/logos/WR_AUX_normal_bg.png"
+              src="/images/logos/wr-640.webp"
               alt="WellnessReal"
               width={4167}
               height={507}

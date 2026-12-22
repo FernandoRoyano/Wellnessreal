@@ -4,7 +4,7 @@ import { fatigueEntry } from '@/lib/community-entry'
 
 import Link from 'next/link'
 import { trackBlogCtaClick } from '@/lib/analytics'
-import { splitBlogSections } from '@/lib/blog-content'
+import { sectionTitle, splitBlogSections } from '@/lib/blog-content'
 import { attributeArticleLinks, withArticleSource } from '@/lib/article-attribution'
 
 interface Props {
@@ -111,7 +111,9 @@ export default function BlogContentWithCTAs({ content, isThyroid, sourceSlug = '
   const sections = splitBlogSections(attributedContent)
   const total = sections.length
 
-  if (!showCtas || total < 4) {
+  const headings = sections.map(sectionTitle)
+  const indexed = headings.filter(Boolean).length >= 4
+  if ((!showCtas || total < 4) && !indexed) {
     return (
       <article
         className="prose prose-invert prose-lg max-w-none markdown-content"
@@ -125,14 +127,26 @@ export default function BlogContentWithCTAs({ content, isThyroid, sourceSlug = '
 
   return (
     <>
+      {indexed && (
+        <details className="mb-8 rounded-xl border border-border-subtle bg-brand-night px-5">
+          <summary className="cursor-pointer py-4 font-semibold text-accent">En este artículo</summary>
+          <nav aria-label="Índice del artículo">
+            <ol className="list-decimal pl-5 pb-4 marker:text-accent">
+              {headings.map((title, index) => title && (
+                <li key={index}><a className="block py-2 text-white hover:underline" href={`#wr-apartado-${index}`}>{title}</a></li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      )}
       {sections.map((chunk, index) => (
-        <div key={index}>
+        <div key={index} id={indexed && headings[index] ? `wr-apartado-${index}` : undefined} className="scroll-mt-28">
           <div
             className="prose prose-invert prose-lg max-w-none markdown-content"
             dangerouslySetInnerHTML={{ __html: chunk }}
           />
-          {index === guideIndex - 1 && <GuideCtaBanner isThyroid={isThyroid} sourceSlug={sourceSlug} />}
-          {index === valoracionIndex - 1 && valoracionIndex !== guideIndex && (
+          {showCtas && index === guideIndex - 1 && <GuideCtaBanner isThyroid={isThyroid} sourceSlug={sourceSlug} />}
+          {showCtas && index === valoracionIndex - 1 && valoracionIndex !== guideIndex && (
             <SecondCtaBanner isThyroid={isThyroid} sourceSlug={sourceSlug} />
           )}
         </div>
