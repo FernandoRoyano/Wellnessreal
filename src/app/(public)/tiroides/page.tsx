@@ -133,16 +133,14 @@ export default async function TiroidesPage({ searchParams }: {
                 </span>
               </div>
 
-              <h1 className="headline text-[clamp(2.7rem,13vw,3.5rem)] leading-[0.98] text-white animate-fade-up lg:text-fluid-5xl lg:leading-[1.1]">
+              <h1 className="headline text-[clamp(1.8rem,8vw,3.5rem)] leading-[1.05] text-white animate-fade-up lg:text-fluid-5xl lg:leading-[1.1]">
                 Test de hábitos
                 <br />
                 <span className="text-gradient-brand">con hipotiroidismo.</span>
               </h1>
 
               <p className="max-w-2xl text-sm text-muted leading-relaxed lg:text-fluid-lg">
-                Si tienes hipotiroidismo o Hashimoto, el entrenamiento no debería sumar más
-                confusión. Aquí puedes entender mejor el contexto y descubrir qué merece la pena
-                priorizar ahora, sin comprar ningún programa.
+                Si tienes hipotiroidismo o Hashimoto, descubre qué hábitos priorizar para entrenar y descansar mejor. Es una orientación, no un diagnóstico.
               </p>
 
               <ul className="hidden space-y-3 lg:block">

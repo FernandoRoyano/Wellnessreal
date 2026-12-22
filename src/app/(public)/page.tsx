@@ -114,9 +114,9 @@ export default function HomePage() {
       <JsonLd data={personSchema()} />
 
       {/* ═══════════════ HERO ═══════════════ */}
-      <section className="relative min-h-[calc(100svh-4.5rem)] md:min-h-[calc(100svh-5rem)] flex items-center justify-center overflow-hidden py-12">
+      <section className="relative sm:min-h-[calc(100svh-4.5rem)] md:min-h-[calc(100svh-5rem)] flex items-center justify-center overflow-hidden py-7 sm:py-12">
         <ParallaxImage
-          src="/images/portada-WR.jpg"
+          src="/images/portada-WR.webp"
           alt="Entrenamiento Online WellnessReal"
           speed={0.2}
           priority
@@ -127,7 +127,7 @@ export default function HomePage() {
         <div className="absolute inset-0 bg-grid-soft z-[3] opacity-40" />
 
         <HeroAnimation>
-          <div className="relative z-10 max-w-5xl mx-auto px-6 text-center space-y-7">
+          <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-4 sm:space-y-7">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-border-subtle bg-accent-muted backdrop-blur-sm animate-fade-in">
               <Sparkles className="w-3.5 h-3.5 text-accent" />
               <span className="text-fluid-xs font-semibold tracking-wider uppercase text-accent">
@@ -140,7 +140,8 @@ export default function HomePage() {
             </h1>
 
             <p className="text-fluid-base sm:text-fluid-xl text-white/85 max-w-3xl mx-auto font-medium leading-relaxed animate-fade-up [animation-delay:100ms]">
-              Soy Fernando Royano. He creado un espacio gratuito para mujeres con hipotiroidismo o Hashimoto que quieren entender la fuerza, la alimentación y los hábitos. Lecciones, recursos y dudas generales para llevar lo aprendido a tu vida real.
+              <span className="sm:hidden">Fuerza, alimentación y hábitos para mujeres con hipotiroidismo o Hashimoto. Aprende con Fernando Royano.</span>
+              <span className="hidden sm:inline">Soy Fernando Royano. He creado un espacio gratuito para mujeres con hipotiroidismo o Hashimoto que quieren entender la fuerza, la alimentación y los hábitos. Lecciones, recursos y dudas generales para llevar lo aprendido a tu vida real.</span>
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-2 animate-fade-up [animation-delay:300ms]">

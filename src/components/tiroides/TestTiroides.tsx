@@ -45,7 +45,14 @@ export default function TestTiroides({ onWantGuide }: { onWantGuide?: () => void
   const total = 8
 
   useEffect(() => {
-    if (phase === 'questions') questionHeadingRef.current?.focus()
+    if (phase !== 'questions') return
+    const heading = questionHeadingRef.current
+    heading?.focus({ preventScroll: true })
+    if (window.matchMedia('(max-width: 1023px)').matches) {
+      heading?.closest('[data-question]')?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    } else {
+      heading?.scrollIntoView({ block: 'nearest' })
+    }
   }, [currentId, phase])
 
   const start = () => {
@@ -294,6 +301,9 @@ export default function TestTiroides({ onWantGuide }: { onWantGuide?: () => void
         <h2 className="headline text-fluid-2xl text-white">
           ¿Qué necesitas <span className="text-gradient-brand">priorizar</span> ahora?
         </h2>
+        <button id="thyroid-test-start" type="button" onClick={start} className="btn-brand mt-5 w-full text-fluid-base py-4">
+          Empezar mi test <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        </button>
         <p className="text-fluid-sm text-muted mt-3 mb-6 max-w-sm mx-auto leading-relaxed">
           Tus respuestas cambiarán el recorrido. En aproximadamente un minuto tendrás prioridades
           adaptadas a tu objetivo.
@@ -312,9 +322,6 @@ export default function TestTiroides({ onWantGuide }: { onWantGuide?: () => void
             <span className="text-[0.68rem] text-subtle">resultado</span>
           </div>
         </div>
-        <button id="thyroid-test-start" type="button" onClick={start} className="btn-brand w-full text-fluid-base py-4">
-          Empezar mi test <ArrowRight className="w-4 h-4" aria-hidden="true" />
-        </button>
         {onWantGuide && (
           <button
             type="button"
@@ -329,7 +336,7 @@ export default function TestTiroides({ onWantGuide }: { onWantGuide?: () => void
   }
 
   return (
-    <div className={cardClass}>
+    <div data-question className={`${cardClass} scroll-mt-24`}>
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent via-brand-purple to-accent" />
       <div className="flex items-center gap-3 mb-5">
         <button

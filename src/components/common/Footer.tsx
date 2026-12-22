@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: '/comunidad/entrar', label: 'Comunidad gratuita' },
   { href: '/metodo-tiroides', label: 'Método BASE Tiroides' },
   { href: '/tiroides', label: 'Información sobre tiroides' },
+  { href: '/servicios', label: 'Todos los servicios' },
   { href: '/servicios/entrenamiento-online', label: 'Entrenamiento personalizado' },
   { href: '/blog', label: 'Blog' },
   { href: '/sobre-mi', label: 'Sobre mí' },
@@ -79,7 +80,7 @@ export default function Footer() {
           <div className="md:col-span-2 space-y-5">
             <Link href="/" aria-label="WellnessReal — inicio" className="inline-flex">
               <Image
-                src="/images/logos/WR_AUX_normal_bg.png"
+                src="/images/logos/wr-640.webp"
                 alt="WellnessReal"
                 width={4167}
                 height={507}
