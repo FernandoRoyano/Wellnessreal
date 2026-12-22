@@ -118,7 +118,7 @@ export default async function TiroidesPage({ searchParams }: {
         ])}
       />
       {/* ═══════════════ HERO + TEST ═══════════════ */}
-      <section className="relative overflow-hidden bg-brand-deep py-8 lg:py-[clamp(3.5rem,7vw,6.5rem)]">
+      <section className="relative overflow-hidden bg-brand-deep py-5 sm:py-8 lg:py-[clamp(3.5rem,7vw,6.5rem)]">
         <div className="absolute inset-0 bg-radial-accent opacity-60" />
         <div className="absolute inset-0 bg-grid-soft opacity-40" />
         <div className="absolute -right-24 top-16 h-96 w-96 rounded-full bg-accent/10 blur-[100px]" />
@@ -140,7 +140,8 @@ export default async function TiroidesPage({ searchParams }: {
               </h1>
 
               <p className="max-w-2xl text-sm text-muted leading-relaxed lg:text-fluid-lg">
-                Si tienes hipotiroidismo o Hashimoto, descubre qué hábitos priorizar para entrenar y descansar mejor. Es una orientación, no un diagnóstico.
+                <span className="sm:hidden">Para hipotiroidismo o Hashimoto. Orientativo, sin diagnóstico.</span>
+                <span className="hidden sm:inline">Si tienes hipotiroidismo o Hashimoto, descubre qué hábitos priorizar para entrenar y descansar mejor. Es una orientación, no un diagnóstico.</span>
               </p>
 
               <ul className="hidden space-y-3 lg:block">

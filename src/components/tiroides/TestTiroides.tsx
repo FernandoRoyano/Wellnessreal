@@ -295,7 +295,7 @@ export default function TestTiroides({ onWantGuide }: { onWantGuide?: () => void
     return (
       <div className={`${cardClass} text-center`}>
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent via-brand-purple to-accent" />
-        <p className="mb-4 text-fluid-xs font-semibold uppercase tracking-[0.2em] text-accent">
+        <p className="hidden sm:block mb-4 text-fluid-xs font-semibold uppercase tracking-[0.2em] text-accent">
           Evaluación inicial
         </p>
         <h2 className="headline text-fluid-2xl text-white">
