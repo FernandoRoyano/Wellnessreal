@@ -47,6 +47,7 @@ const page = load('src/app/(public)/blog/[slug]/page.tsx', {
   '@/lib/blog-partners': partners, '@/lib/db/posts': db,
   'next/image': () => null, 'next/navigation': { notFound() { throw new Error('404') } },
   '@/components/blog/WeeklyLogDownload': () => null,
+  '@/components/blog/ReadingPreference': () => null,
   '@/components/common/Container': ({ children }) => React.createElement('div', null, children),
   '@/components/blog/BlogContentWithCTAs': blogContent,
   '@/components/blog/RelatedPosts': () => React.createElement('div', null, 'RELATED_POSTS'),

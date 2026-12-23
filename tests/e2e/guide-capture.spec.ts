@@ -41,3 +41,17 @@ test('la entrada habitual sigue mostrando el test', async ({ page }) => {
   await page.goto('/tiroides')
   await expect(page.getByRole('button', { name: 'Empezar mi test' })).toBeVisible()
 })
+
+test('el artículo abre la guía directamente y el test sigue siendo opcional', async ({ page }) => {
+  await page.goto('/blog/tsh-alta-t4-libre-normal')
+  await page.getByRole('link', { name: 'Descargar guía gratis', exact: true }).click()
+  await expect(page).toHaveURL(/\/tiroides\?recurso=guia#test$/)
+  await expect(page.locator('#thyroid-guide-name')).toBeInViewport()
+  await expect(page.locator('h1')).toContainText('Entrenar y adelgazar')
+  await page.getByRole('button', { name: 'Prefiero hacer el test' }).click()
+  await expect(page).toHaveURL(/\/tiroides#test$/)
+  await expect(page.getByRole('button', { name: 'Empezar mi test' })).toBeVisible()
+  await page.getByRole('button', { name: /Solo quieres la guía/ }).click()
+  await expect(page).toHaveURL(/\/tiroides\?recurso=guia#test$/)
+  await expect(page.locator('#thyroid-guide-name')).toBeInViewport()
+})

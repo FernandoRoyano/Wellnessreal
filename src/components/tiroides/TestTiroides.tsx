@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { CommunityLink } from '@/components/comunidad/CommunityLink'
+import MobileTestShortcut from '@/components/tiroides/MobileTestShortcut'
 
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, CheckCircle, Loader2, ShieldCheck } from 'lucide-react'
@@ -294,6 +295,7 @@ export default function TestTiroides({ onWantGuide }: { onWantGuide?: () => void
   if (phase === 'intro') {
     return (
       <div className={`${cardClass} text-center`}>
+        <MobileTestShortcut />
         <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-accent via-brand-purple to-accent" />
         <p className="hidden sm:block mb-4 text-fluid-xs font-semibold uppercase tracking-[0.2em] text-accent">
           Evaluación inicial

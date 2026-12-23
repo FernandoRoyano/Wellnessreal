@@ -8,7 +8,7 @@ import Container from '@/components/common/Container'
 import { trackLeadFormStart, trackGenerateLead } from '@/lib/analytics'
 
 const FIELD_CLASS =
-  'w-full rounded-xl border border-border-subtle bg-brand-night px-4 py-3.5 text-white ' +
+  'w-full scroll-mt-32 rounded-xl border border-border-subtle bg-brand-night px-4 py-3.5 text-white ' +
   'placeholder:text-dim focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30'
 
 const OBJECTIVES = [
@@ -67,7 +67,7 @@ export default function ValoracionPage() {
   }
 
   return (
-    <section className="relative overflow-hidden bg-brand-deep py-fluid-xl">
+    <section className="relative overflow-hidden bg-brand-deep py-8 md:py-fluid-lg">
       <div className="absolute inset-0 bg-radial-accent opacity-50" />
       <div className="absolute inset-0 bg-grid-soft opacity-30" />
       <Container>
@@ -79,20 +79,19 @@ export default function ValoracionPage() {
                 Entrenamiento individual · 12 semanas
               </span>
             </div>
-            <h1 className="headline text-fluid-5xl text-white">
+            <h1 className="headline text-fluid-4xl text-white md:text-fluid-5xl">
               Cuéntame tu <span className="text-gradient-brand">punto de partida.</span>
             </h1>
             <p className="text-fluid-lg leading-relaxed text-muted">
-              Necesito estos datos para valorar si el acompañamiento individual de 750 € encaja con
-              tu objetivo. Enviar el formulario no implica pagar ni reservar una plaza.
+              La valoración es gratuita. Revisaré si el entrenamiento individual de 750&nbsp;€ encaja con tu objetivo.
             </p>
             <p className="text-fluid-base leading-relaxed text-muted">
-              Revisaré tus respuestas y te escribiré por WhatsApp para acordar una videollamada
-              en una fecha que nos venga bien a los dos.
+              Te escribiré por WhatsApp para acordar una videollamada. Enviar la solicitud no implica pagar ni reservar plaza.
             </p>
           </header>
 
           <form
+            method="post"
             onFocusCapture={() => {
               if (formStarted.current) return
               formStarted.current = true
@@ -116,7 +115,7 @@ export default function ValoracionPage() {
                 <input id="valuation-phone" name="phone" type="tel" required minLength={9} maxLength={30} autoComplete="tel" inputMode="tel" aria-describedby="valuation-phone-help" className={FIELD_CLASS} placeholder="+34 600 000 000" />
               </Field>
               <p id="valuation-phone-help" className="text-fluid-xs text-subtle">
-                Indica un número con WhatsApp y prefijo de país para que podamos coordinar la videollamada.
+                Indica el prefijo de país. Por ejemplo, +34 si es de España.
               </p>
             </fieldset>
 
@@ -137,7 +136,8 @@ export default function ValoracionPage() {
                 </Field>
               </div>
               <Field label="¿Qué quieres conseguir?" htmlFor="valuation-detail">
-                <textarea id="valuation-detail" name="objectiveDetail" required minLength={20} maxLength={1000} rows={4} className={`${FIELD_CLASS} resize-y`} placeholder="Cuéntamelo con tus palabras y explica qué has intentado hasta ahora." />
+                <textarea id="valuation-detail" name="objectiveDetail" required minLength={20} maxLength={1000} rows={4} aria-describedby="valuation-detail-help" className={`${FIELD_CLASS} resize-y`} placeholder="Cuéntamelo con tus palabras y explica qué has intentado hasta ahora." />
+                <p id="valuation-detail-help" className="mt-2 text-fluid-xs text-subtle">Mínimo 20 caracteres. Por ejemplo: «Quiero retomar la fuerza después de varios meses sin entrenar».</p>
               </Field>
             </fieldset>
 

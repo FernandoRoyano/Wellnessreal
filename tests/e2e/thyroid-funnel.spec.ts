@@ -50,6 +50,18 @@ test('el test conduce desde la portada hasta un resultado accionable', async ({ 
   await expect(page.getByRole('link', { name: 'Seguir aprendiendo en la comunidad gratuita' })).toBeVisible()
 })
 
+test('los dos accesos de Método BASE llevan al formulario y el logo vuelve a inicio', async ({ page }) => {
+  await page.goto('/metodo-tiroides')
+  for (const name of ['Solicitar plaza', 'Solicitar una plaza']) {
+    const link = page.getByRole('link', { name, exact: true })
+    await expect(link).toHaveAttribute('href', '#solicitud-formulario')
+    await link.click()
+    await expect(page.locator('#solicitud-formulario input[name=name]')).toBeInViewport()
+  }
+  await page.getByRole('link', { name: 'WellnessReal — inicio', exact: true }).first().click()
+  await expect(page).toHaveURL('/')
+})
+
 test('las solicitudes abiertas muestran alcance, precio y formulario sin cobrar', async ({ page }) => {
   await page.goto('/metodo-tiroides#solicitud')
   await expect(page.getByRole('heading', { name: 'Cuéntame desde dónde empiezas' })).toBeVisible()

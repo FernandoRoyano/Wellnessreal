@@ -17,6 +17,12 @@ export function getThyroidLaunchPhase(): ThyroidLaunchPhase {
   return 'applications'
 }
 
+export const THYROID_ACTIONS = {
+  priority: { href: '#solicitud', label: 'Entrar en la lista prioritaria', shortLabel: 'Lista prioritaria' },
+  applications: { href: '#solicitud-formulario', label: 'Solicitar una plaza', shortLabel: 'Solicitar plaza' },
+  closed: { href: '/tiroides/clase', label: 'Ver la clase gratuita', shortLabel: 'Ver clase gratis' },
+} as const
+
 export const THYROID_PROGRAM_INCLUDES = [
   { icon: ClipboardCheck, title: 'Evaluación inicial', description: 'Punto de partida, horarios, experiencia, material y limitaciones.' },
   { icon: Dumbbell, title: 'Plan de fuerza adaptado', description: 'Dos o tres días, con alternativas según tu energía y tu semana real.' },

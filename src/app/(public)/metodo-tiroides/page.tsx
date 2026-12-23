@@ -8,6 +8,7 @@ import OfferViewTracker from './OfferViewTracker'
 import PriorityListForm from './PriorityListForm'
 import {
   getThyroidLaunchPhase,
+  THYROID_ACTIONS,
   THYROID_PROGRAM,
   THYROID_PROGRAM_INCLUDES,
   THYROID_PROGRAM_PHASES,
@@ -84,12 +85,7 @@ const FAQ = [
 export default async function MetodoTiroidesPage() {
   await connection()
   const launchPhase = getThyroidLaunchPhase()
-  const primaryCta = launchPhase === 'priority'
-    ? 'Entrar en la lista prioritaria'
-    : launchPhase === 'applications'
-      ? 'Solicitar una plaza'
-      : 'Ver la clase gratuita'
-  const primaryHref = launchPhase === 'closed' ? '/tiroides/clase' : launchPhase === 'applications' ? '#solicitud-formulario' : '#solicitud'
+  const primaryAction = THYROID_ACTIONS[launchPhase]
 
   return (
     <>
@@ -113,8 +109,8 @@ export default async function MetodoTiroidesPage() {
                 <Stat value={`${THYROID_PROGRAM.price} €`} label="precio total" />
               </div>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-                <a href={primaryHref} className="btn-brand px-7 py-4 text-fluid-base">
-                  {primaryCta} <ArrowRight className="h-4 w-4" />
+                <a href={primaryAction.href} className="btn-brand px-7 py-4 text-fluid-base">
+                  {primaryAction.label} <ArrowRight className="h-4 w-4" />
                 </a>
                 <a
                   href="#programa"

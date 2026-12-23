@@ -124,7 +124,7 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
               {posts.map((post, index) => (
                 <article
                   key={post.id}
-                  className="surface-card hover-lift rounded-2xl overflow-hidden group flex flex-col"
+                  className="surface-card hover-lift relative rounded-2xl overflow-hidden group flex flex-col focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
                 >
                   <div className="relative aspect-video bg-brand-night overflow-hidden">
                     {post.main_image_url ? (
@@ -153,7 +153,8 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
                     <h2 className="text-fluid-lg font-semibold text-white mt-4 mb-3 tracking-tight leading-snug">
                       <Link
                         href={`/blog/${post.slug}`}
-                        className="hover:text-accent transition-colors"
+                        aria-label={`Leer artículo: ${post.title}`}
+                        className="after:absolute after:inset-0 hover:text-accent transition-colors"
                       >
                         {post.title}
                       </Link>
@@ -176,14 +177,13 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
                       )}
                     </div>
 
-                    <Link
-                      href={`/blog/${post.slug}`}
-                      aria-label={`Leer artículo: ${post.title}`}
-                      className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-fluid-sm border border-border-strong text-accent hover:bg-accent hover:text-accent-fg transition-all"
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex items-center justify-center gap-2 w-full py-3 rounded-xl font-semibold text-fluid-sm border border-border-strong text-accent group-hover:bg-accent group-hover:text-accent-fg transition-colors"
                     >
                       Leer artículo
                       <ArrowRight className="w-4 h-4" />
-                    </Link>
+                    </span>
                   </div>
                 </article>
               ))}
