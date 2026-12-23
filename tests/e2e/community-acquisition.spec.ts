@@ -11,10 +11,12 @@ test.beforeEach(async ({ page }) => {
 
 test('portada y menú priorizan comunidad y conservan el programa', async ({ page, isMobile }) => {
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aprende a entrenar y organizar tus hábitos cuando tu energía cambia.')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entrena con hipotiroidismo.')
   const hero = page.locator('main section').first()
   await expect(hero.getByRole('link', { name: 'Entrar gratis a la comunidad' })).toHaveAttribute('href', '/comunidad/entrar')
-  await expect(hero.getByRole('link', { name: 'Conocer Método BASE Tiroides' })).toHaveAttribute('href', '/metodo-tiroides')
+  await expect(hero.getByRole('link', { name: 'Ver qué hay dentro' })).toHaveAttribute('href', '#aprender')
+  await expect(page.locator('#opciones a[href="/metodo-tiroides"]')).toContainText('349 €')
+  await expect(page.locator('#opciones a[href="/servicios/entrenamiento-online"]')).toContainText('750 €')
   if (isMobile) {
     await page.getByRole('button', { name: 'Abrir menú' }).click()
     await expect(page.locator('#mobile-navigation').getByRole('link', { name: 'Entrar gratis a la comunidad' })).toBeVisible()

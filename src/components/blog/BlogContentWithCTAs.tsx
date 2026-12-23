@@ -39,7 +39,7 @@ function GuideCtaBanner({ isThyroid, sourceSlug }: { isThyroid?: boolean; source
         href: '/recurso-gratis#formulario',
       }
   return (
-    <div className="my-10 p-6 md:p-8 rounded-xl" style={{ backgroundColor: '#1a1535', border: '2px solid #FCEE21' }}>
+    <div className="my-10 rounded-xl border border-white/15 bg-brand-dusk p-5 md:p-7">
       <div className="flex flex-col sm:flex-row items-center gap-4">
         <div className="flex-1">
           <p className="text-xs font-bold uppercase tracking-widest mb-1 text-accent">
@@ -107,7 +107,9 @@ function SecondCtaBanner({ isThyroid, sourceSlug }: { isThyroid?: boolean; sourc
 }
 
 export default function BlogContentWithCTAs({ content, isThyroid, sourceSlug = 'unknown', showCtas = true }: Props) {
+  // Las tablas anchas se desplazan dentro del artículo, también con el teclado.
   const attributedContent = attributeArticleLinks(content, sourceSlug)
+    .replace(/<table(?=[\s>])/gi, '<table tabindex="0"')
   const sections = splitBlogSections(attributedContent)
   const total = sections.length
 
@@ -116,7 +118,7 @@ export default function BlogContentWithCTAs({ content, isThyroid, sourceSlug = '
   if ((!showCtas || total < 4) && !indexed) {
     return (
       <article
-        className="prose prose-invert prose-lg max-w-none markdown-content"
+        className="prose prose-invert prose-lg mx-auto max-w-3xl markdown-content"
         dangerouslySetInnerHTML={{ __html: attributedContent }}
       />
     )
@@ -125,19 +127,27 @@ export default function BlogContentWithCTAs({ content, isThyroid, sourceSlug = '
   const guideIndex = Math.max(2, Math.floor(total * 0.3))
   const valoracionIndex = Math.min(total - 1, Math.max(guideIndex + 1, Math.floor(total * 0.7)))
 
+  const contents = (
+    <ol className="list-decimal pl-5 pb-4">
+      {headings.map((title, index) => title && (
+        <li key={index}><a className="block py-2 hover:underline" href={`#wr-apartado-${index}`}>{title}</a></li>
+      ))}
+    </ol>
+  )
+
   return (
-    <>
+    <div className="relative mx-auto max-w-3xl">
       {indexed && (
-        <details className="mb-8 rounded-xl border border-border-subtle bg-brand-night px-5">
-          <summary className="cursor-pointer py-4 font-semibold text-accent">En este artículo</summary>
-          <nav aria-label="Índice del artículo">
-            <ol className="list-decimal pl-5 pb-4 marker:text-accent">
-              {headings.map((title, index) => title && (
-                <li key={index}><a className="block py-2 text-white hover:underline" href={`#wr-apartado-${index}`}>{title}</a></li>
-              ))}
-            </ol>
+        <div className="xl:absolute xl:inset-y-0 xl:right-full xl:mr-7 xl:w-48">
+          <details className="mb-6 rounded-xl border border-current/25 px-5 xl:hidden">
+            <summary className="cursor-pointer py-4 font-semibold">En este artículo</summary>
+            <nav aria-label="Índice del artículo">{contents}</nav>
+          </details>
+          <nav aria-label="Índice del artículo" className="sticky top-28 hidden max-h-[calc(100dvh-9rem)] overflow-y-auto px-2 text-sm xl:block">
+            <p className="mb-3 font-bold">En este artículo</p>
+            {contents}
           </nav>
-        </details>
+        </div>
       )}
       {sections.map((chunk, index) => (
         <div key={index} id={indexed && headings[index] ? `wr-apartado-${index}` : undefined} className="scroll-mt-28">
@@ -151,6 +161,6 @@ export default function BlogContentWithCTAs({ content, isThyroid, sourceSlug = '
           )}
         </div>
       ))}
-    </>
+    </div>
   )
 }

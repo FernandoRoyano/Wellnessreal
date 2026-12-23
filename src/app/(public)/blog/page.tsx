@@ -1,6 +1,6 @@
 import Container from '@/components/common/Container'
 import Link from 'next/link'
-import { ArrowRight, Sparkles } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { getPostSummaries, getAllCategories } from '@/lib/db/posts'
 import { notFound } from 'next/navigation'
 import BlogFilters from './BlogFilters'
@@ -68,25 +68,15 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   return (
     <>
       {/* ═══════════════ HERO ═══════════════ */}
-      <section className="relative py-7 md:py-12 overflow-hidden bg-brand-deep">
-        <div className="absolute inset-0 bg-radial-accent opacity-70" />
-        <div className="absolute inset-0 bg-grid-soft opacity-40" />
+      <section className="bg-brand-deep py-5 md:py-8">
         <Container>
-          <div className="relative max-w-3xl mx-auto text-center space-y-4">
-            <div className="inline-flex items-center justify-center gap-2 px-4 py-1.5 rounded-full border border-border-subtle bg-accent-muted backdrop-blur-sm animate-fade-in">
-              <Sparkles className="w-3.5 h-3.5 text-accent" />
-              <span className="text-fluid-xs font-semibold tracking-wider uppercase text-accent">
-                Blog
-              </span>
-            </div>
-
-            <h1 className="headline text-fluid-7xl text-white animate-fade-up">
-              Fitness <span className="text-gradient-brand">sin rodeos.</span>
+          <div className="mx-auto max-w-3xl space-y-3 text-center">
+            <h1 className="headline text-fluid-3xl text-white md:text-fluid-4xl">
+              <span className="sr-only">Blog: </span>Fitness sin rodeos.
             </h1>
-
-            <p className="text-fluid-xl text-muted leading-relaxed animate-fade-up [animation-delay:100ms]">
-              Guías de fuerza, nutrición, tiroides y{' '}
-              <Link className="text-accent underline underline-offset-4" href="/biohacking-longevidad">longevidad</Link>.
+            <p className="text-sm leading-relaxed text-muted md:text-base">
+              Guías de fuerza, nutrición, <Link className="text-white underline underline-offset-4" href="/tiroides#guias-tiroides">tiroides</Link> y{' '}
+              <Link className="text-white underline underline-offset-4" href="/biohacking-longevidad">longevidad</Link>.
             </p>
           </div>
         </Container>

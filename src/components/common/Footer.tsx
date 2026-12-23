@@ -3,9 +3,11 @@ import Image from 'next/image'
 import Container from './Container'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import FooterNewsletterForm from './FooterNewsletterForm'
+import WhatsAppBubble from './WhatsAppBubble'
 
 const NAV_LINKS = [
   { href: '/comunidad/entrar', label: 'Comunidad gratuita' },
+  { href: '/#opciones', label: 'Comparar opciones' },
   { href: '/metodo-tiroides', label: 'Método BASE Tiroides' },
   { href: '/tiroides', label: 'Información sobre tiroides' },
   { href: '/servicios', label: 'Todos los servicios' },
@@ -68,9 +70,6 @@ export default function Footer() {
 
             <FooterNewsletterForm />
 
-            <p className="text-fluid-xs text-subtle">
-              Puedes darte de baja cuando quieras. Cero spam, lo prometo.
-            </p>
           </div>
         </div>
 
@@ -168,6 +167,7 @@ export default function Footer() {
                   +34 633 261 963
                 </a>
               </li>
+              <li><WhatsAppBubble inline /></li>
             </ul>
           </div>
         </div>
