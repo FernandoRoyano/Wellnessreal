@@ -14,6 +14,7 @@ test('el acceso y la primera pregunta caben en móvil', async ({ page }) => {
   await expect(start).toBeInViewport({ ratio: 1 })
   await start.click()
   await expect(page.getByTestId('thyroid-option').last()).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('a.fixed[href="#test"]')).toHaveCount(0)
 })
 
 test('búsqueda, categoría e índice del blog', async ({ page }) => {
@@ -34,6 +35,28 @@ test('búsqueda, categoría e índice del blog', async ({ page }) => {
   await page.getByLabel('Leer con fondo claro').check()
   await expect(page.locator('.reading-area')).toHaveCSS('background-color', 'rgb(250, 246, 239)')
   await expect(page.locator('.markdown-content p').first()).toHaveCSS('color', 'rgb(22, 18, 43)')
+  await page.reload()
+  await expect(page.getByLabel('Leer con fondo claro')).toBeChecked()
+  await page.goto('/blog/tsh-alta-t4-libre-normal')
+  await expect(page.getByLabel('Leer con fondo claro')).toBeChecked()
+  await page.getByLabel('Leer con fondo claro').uncheck()
+  await page.reload()
+  await expect(page.locator('.reading-area')).toHaveCSS('background-color', 'rgb(22, 18, 43)')
+})
+
+test('la portada de cada tarjeta abre el artículo con un único enlace', async ({ page }) => {
+  await page.goto('/blog')
+  await page.getByRole('button', { name: 'Solo esenciales' }).click()
+  for (const selector of ['main article', 'main article:has(h3)']) {
+    const card = page.locator(selector).filter({ has: page.locator('img') }).first()
+    await expect(card.locator('a')).toHaveCount(1)
+    const href = await card.locator('a').getAttribute('href')
+    await card.locator('img').scrollIntoViewIfNeeded()
+    const box = await card.locator('img').boundingBox()
+    if (!box || !href) throw new Error('Tarjeta sin portada o destino')
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await expect(page).toHaveURL(href)
+  }
 })
 
 test('el titular y las acciones de entrenamiento caben en móviles estrechos', async ({ page }) => {

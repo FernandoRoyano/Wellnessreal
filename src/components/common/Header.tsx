@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 import Container from './Container'
 import { Menu, X } from 'lucide-react'
 import { CommunityLink } from '@/components/comunidad/CommunityLink'
+import { getThyroidLaunchPhase, THYROID_ACTIONS } from '@/lib/metodo-tiroides'
 
 const navigationItems = [
   { href: '/tiroides', label: 'Test y guías de tiroides' },
@@ -19,6 +20,7 @@ const navigationItems = [
 export default function Header() {
   const pathname = usePathname()
   const isThyroidSalesPage = pathname === '/metodo-tiroides'
+  const programAction = THYROID_ACTIONS[getThyroidLaunchPhase()]
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -50,11 +52,10 @@ export default function Header() {
       <Container>
         <div className="flex items-center justify-between gap-4 h-[4.5rem] md:h-20 min-w-0">
           <Link
-            href={isThyroidSalesPage ? '/metodo-tiroides' : '/'}
+            href="/"
+            onClick={() => setIsMenuOpen(false)}
             className="flex items-center shrink min-w-0"
-            aria-label={
-              isThyroidSalesPage ? 'Método BASE Tiroides — inicio' : 'WellnessReal — inicio'
-            }
+            aria-label="WellnessReal — inicio"
           >
             <Image
               src="/images/logos/wr-640.webp"
@@ -67,8 +68,8 @@ export default function Header() {
           </Link>
 
           {isThyroidSalesPage ? (
-            <a href="#solicitud" className="btn-brand shrink-0 px-4 py-2.5 text-fluid-sm sm:px-6">
-              Solicitar plaza
+            <a href={programAction.href} className="btn-brand shrink-0 px-4 py-2.5 text-fluid-sm sm:px-6">
+              {programAction.shortLabel}
             </a>
           ) : (
             <>

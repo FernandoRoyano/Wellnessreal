@@ -28,9 +28,9 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
           {posts.map((post) => (
             <article
               key={post.id}
-              className="surface-card hover-lift rounded-2xl overflow-hidden group flex flex-col"
+              className="surface-card hover-lift relative rounded-2xl overflow-hidden group flex flex-col focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
             >
-              <Link href={`/blog/${post.slug}`} className="relative h-40 bg-brand-night overflow-hidden block">
+              <div className="relative aspect-video bg-brand-night overflow-hidden">
                 {post.main_image_url ? (
                   <Image
                     src={post.main_image_url}
@@ -44,7 +44,7 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
                     <FileText className="w-10 h-10 text-accent/30" />
                   </div>
                 )}
-              </Link>
+              </div>
 
               <div className="p-6 flex flex-col flex-1">
                 {post.category && (
@@ -52,19 +52,18 @@ export default function RelatedPosts({ posts }: RelatedPostsProps) {
                     {post.category.title}
                   </span>
                 )}
-                <h3 className="text-fluid-base font-semibold text-white mb-4 tracking-tight line-clamp-2 leading-snug flex-1">
-                  <Link href={`/blog/${post.slug}`} className="hover:text-accent transition-colors">
+                <h3 className="text-fluid-base font-semibold text-white mb-4 tracking-tight leading-snug flex-1">
+                  <Link href={`/blog/${post.slug}`} aria-label={`Leer artículo: ${post.title}`} className="after:absolute after:inset-0 hover:text-accent transition-colors">
                     {post.title}
                   </Link>
                 </h3>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  aria-label={`Leer artículo: ${post.title}`}
-                  className="inline-flex items-center gap-1.5 text-fluid-sm font-semibold text-accent hover:gap-2.5 transition-all"
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center gap-1.5 text-fluid-sm font-semibold text-accent"
                 >
                   Leer artículo
                   <ArrowRight className="w-4 h-4" />
-                </Link>
+                </span>
               </div>
             </article>
           ))}

@@ -11,10 +11,9 @@ const FIELD_CLASS =
   'w-full rounded-xl border border-border-subtle bg-brand-night px-4 py-4 text-fluid-base text-white ' +
   'placeholder:text-dim focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30 transition-[border-color,box-shadow]'
 
-export default function TiroidesConversionPanel({ initialShowGuide = false }: { initialShowGuide?: boolean }) {
+export default function TiroidesConversionPanel({ showGuide = false }: { showGuide?: boolean }) {
   const router = useRouter()
   const formStarted = useRef(false)
-  const [showGuideForm, setShowGuideForm] = useState(initialShowGuide)
   const [submitError, setSubmitError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -63,15 +62,24 @@ export default function TiroidesConversionPanel({ initialShowGuide = false }: { 
     }
   }
 
-  if (!showGuideForm) {
-    return <TestTiroides onWantGuide={() => setShowGuideForm(true)} />
+  function switchResource(guide: boolean) {
+    setSubmitError('')
+    const url = new URL(window.location.href)
+    if (guide) url.searchParams.set('recurso', 'guia')
+    else url.searchParams.delete('recurso')
+    router.replace(`${url.pathname}${url.search}#test`)
+  }
+
+  if (!showGuide) {
+    return <TestTiroides onWantGuide={() => switchResource(true)} />
   }
 
   return (
     <div className="surface-card-accent rounded-2xl p-fluid-md">
       <button
         type="button"
-        onClick={() => setShowGuideForm(false)}
+        disabled={isSubmitting}
+        onClick={() => switchResource(false)}
         className="mb-4 inline-flex min-h-11 items-center gap-1.5 text-fluid-xs text-subtle hover:text-white"
       >
         <span aria-hidden="true">←</span> Prefiero hacer el test
@@ -80,7 +88,7 @@ export default function TiroidesConversionPanel({ initialShowGuide = false }: { 
       <div className="mb-6 space-y-2 text-center">
         <h2 className="headline text-fluid-2xl text-white">Llévate la guía gratis</h2>
         <p className="text-fluid-sm text-muted">
-          Entrena y mejora tus hábitos con criterios claros, sin milagros ni promesas médicas.
+          «Entrenar y adelgazar con hipotiroidismo». Accede al PDF sin hacer el test.
         </p>
       </div>
 
@@ -156,7 +164,7 @@ export default function TiroidesConversionPanel({ initialShowGuide = false }: { 
         </button>
 
         <p className="text-center text-fluid-xs text-subtle">
-          Sin spam. Solo contenido útil. Puedes darte de baja cuando quieras.
+          Recibirás la guía y contenidos de WellnessReal por email. Puedes darte de baja cuando quieras.
         </p>
       </form>
     </div>

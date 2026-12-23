@@ -3,7 +3,6 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { CheckCircle, X, ArrowRight, Sparkles, ShieldCheck, Clock3, BadgeCheck } from 'lucide-react'
 import TiroidesConversionPanel from '@/components/tiroides/TiroidesConversionPanel'
-import MobileTestShortcut from '@/components/tiroides/MobileTestShortcut'
 import JsonLd, { breadcrumbSchema } from '@/components/seo/JsonLd'
 import { buildMetadata } from '@/lib/seo'
 
@@ -129,25 +128,29 @@ export default async function TiroidesPage({ searchParams }: {
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-border-subtle bg-accent-muted backdrop-blur-sm animate-fade-in">
                 <Sparkles className="w-3.5 h-3.5 text-accent" />
                 <span className="text-fluid-xs font-semibold tracking-wider uppercase text-accent">
-                  Centro gratuito · Test de 1 minuto
+                  {showGuide ? 'Guía gratuita' : 'Centro gratuito · Test de 1 minuto'}
                 </span>
               </div>
 
               <h1 className="headline text-[clamp(1.8rem,8vw,3.5rem)] leading-[1.05] text-white animate-fade-up lg:text-fluid-5xl lg:leading-[1.1]">
-                Test de hábitos
+                {showGuide ? 'Entrenar y adelgazar' : 'Test de hábitos'}{' '}
                 <br />
                 <span className="text-gradient-brand">con hipotiroidismo.</span>
               </h1>
 
               <p className="max-w-2xl text-sm text-muted leading-relaxed lg:text-fluid-lg">
-                <span className="sm:hidden">Para hipotiroidismo o Hashimoto. Orientativo, sin diagnóstico.</span>
-                <span className="hidden sm:inline">Si tienes hipotiroidismo o Hashimoto, descubre qué hábitos priorizar para entrenar y descansar mejor. Es una orientación, no un diagnóstico.</span>
+                {showGuide ? 'Descarga la guía con tu nombre y email. Puedes hacer el test cuando quieras.' : (
+                  <>
+                    <span className="sm:hidden">Para hipotiroidismo o Hashimoto. Orientativo, sin diagnóstico.</span>
+                    <span className="hidden sm:inline">Si tienes hipotiroidismo o Hashimoto, descubre qué hábitos priorizar para entrenar y descansar mejor. Es una orientación, no un diagnóstico.</span>
+                  </>
+                )}
               </p>
 
               <Link href="#guias-tiroides" className="inline-flex items-center min-h-11 text-sm font-semibold text-white underline underline-offset-4">
                 Ir directamente a las guías de tiroides
               </Link>
-              <ul className="hidden space-y-3 lg:block">
+              {!showGuide && <ul className="hidden space-y-3 lg:block">
                 {WHATS_INSIDE.map((item, i) => (
                   <li key={i} className="flex items-start gap-3 text-fluid-base text-white/85">
                     <span className="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-accent/15 border border-accent/30 flex items-center justify-center">
@@ -156,7 +159,7 @@ export default async function TiroidesPage({ searchParams }: {
                     <span className="leading-relaxed">{item}</span>
                   </li>
                 ))}
-              </ul>
+              </ul>}
 
               <div className="hidden items-center gap-3 border-t border-white/10 pt-5 lg:flex">
                 <Image
@@ -181,12 +184,12 @@ export default async function TiroidesPage({ searchParams }: {
             <div id="test" className="relative scroll-mt-28">
               <div className="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-accent/20 via-transparent to-brand-purple/20 blur-xl" />
               <div className="relative">
-                <TiroidesConversionPanel key={showGuide ? 'guide' : 'test'} initialShowGuide={showGuide} />
+                <TiroidesConversionPanel showGuide={showGuide} />
               </div>
             </div>
           </div>
 
-          <div className="relative mt-fluid-md grid grid-cols-1 divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/[0.035] px-5 py-4 backdrop-blur-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {!showGuide && <div className="relative mt-fluid-md grid grid-cols-1 divide-y divide-white/10 rounded-2xl border border-white/10 bg-white/[0.035] px-5 py-4 backdrop-blur-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {[
               { icon: Clock3, label: '1 minuto', detail: 'Recorrido breve y adaptativo' },
               {
@@ -211,7 +214,7 @@ export default async function TiroidesPage({ searchParams }: {
                 </div>
               </div>
             ))}
-          </div>
+          </div>}
 
           <div className="relative mt-5 flex items-center gap-3 border-t border-white/10 pt-5 lg:hidden">
             <Image
@@ -228,8 +231,6 @@ export default async function TiroidesPage({ searchParams }: {
           </div>
         </Container>
       </section>
-
-      <MobileTestShortcut />
 
       {/* Centro temático: refuerza el contexto SEO sin competir con el test. */}
       <section className="relative bg-brand-deep py-fluid-xl" aria-labelledby="guias-tiroides">
@@ -422,7 +423,7 @@ export default async function TiroidesPage({ searchParams }: {
             <p className="text-fluid-base text-muted">
               Haz el test en 1 minuto e identifica qué merece la pena priorizar en tu situación.
             </p>
-            <a href="#test" className="btn-brand text-fluid-base px-8 py-4">
+            <a href={showGuide ? '/tiroides#test' : '#test'} className="btn-brand text-fluid-base px-8 py-4">
               Hacer el test gratis
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>

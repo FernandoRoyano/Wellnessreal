@@ -8,6 +8,7 @@ import type { Metadata } from 'next'
 import JsonLd, { articleSchema, breadcrumbSchema, isFernandoAuthor } from '@/components/seo/JsonLd'
 import BlogContentWithCTAs from '@/components/blog/BlogContentWithCTAs'
 import RelatedPosts from '@/components/blog/RelatedPosts'
+import ReadingPreference from '@/components/blog/ReadingPreference'
 import WeeklyLogDownload from '@/components/blog/WeeklyLogDownload'
 import { CommunityLink } from '@/components/comunidad/CommunityLink'
 import { withArticleSource } from '@/lib/article-attribution'
@@ -178,10 +179,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       <section data-lead-resource={isThyroid ? 'tiroides' : 'guia'} className="reading-area bg-brand-deep pb-fluid-xl">
         <Container>
           <div className="mx-auto max-w-3xl">
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
-              <input type="checkbox" className="size-5 accent-brand-violet" name="light-reading" />
-              Leer con fondo claro
-            </label>
+            <ReadingPreference />
             <p className="text-fluid-lg leading-relaxed mt-3 mb-6 pb-5 border-b border-current/20 font-medium">
               {post.excerpt}
             </p>
@@ -228,7 +226,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               .
             </p>
             <div className="pt-2">
-              <Link href={isThyroid ? '/tiroides' : '/recurso-gratis'} className="btn-brand text-fluid-base">
+              <Link href={isThyroid ? '/tiroides?recurso=guia#test' : '/recurso-gratis'} className="btn-brand text-fluid-base">
                 Descargar guía gratis
                 <ArrowRight className="w-4 h-4" />
               </Link>

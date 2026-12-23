@@ -1,6 +1,6 @@
 'use client'
 
-import { useActionState, useEffect, useRef, useState } from 'react'
+import { startTransition, useActionState, useEffect, useRef } from 'react'
 import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react'
 import { applyToThyroidProgram, type ThyroidApplicationState } from './actions'
 import { getThyroidTrackingContext, trackGenerateLead } from '@/lib/analytics'
@@ -8,23 +8,13 @@ import { getAttributionForSubmit } from '@/lib/tracking'
 
 const INITIAL_STATE: ThyroidApplicationState = { success: false }
 const FIELD_CLASS =
-  'w-full rounded-xl border border-border-subtle bg-brand-night px-4 py-3.5 text-white placeholder:text-dim focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25'
+  'w-full scroll-mt-32 rounded-xl border border-border-subtle bg-brand-night px-4 py-3.5 text-white placeholder:text-dim focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25'
 
 export default function ApplicationForm() {
   const [state, action, pending] = useActionState(applyToThyroidProgram, INITIAL_STATE)
   const trackedSuccess = useRef(false)
-  const [attribution, setAttribution] = useState('{}')
-  const [funnel, setFunnel] = useState('{}')
   const formRef = useRef<HTMLFormElement>(null)
   const successRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    // Estos valores solo existen en el navegador y viajan ocultos para enlazar
-    // la solicitud con la visita, sin incluir respuestas de salud.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAttribution(JSON.stringify(getAttributionForSubmit()))
-    setFunnel(JSON.stringify(getThyroidTrackingContext()))
-  }, [])
 
   useEffect(() => {
     if (state.success && !trackedSuccess.current) {
@@ -68,27 +58,29 @@ export default function ApplicationForm() {
   return (
     <form
       id="solicitud-formulario"
+      method="post"
       ref={formRef}
-      action={formData => {
+      onSubmit={event => {
+        // Evita que React vacíe los campos cuando la acción devuelve un error de validación.
+        event.preventDefault()
+        if (pending) return
+        const formData = new FormData(event.currentTarget)
         formData.set('_attribution', JSON.stringify(getAttributionForSubmit()))
         formData.set('_origin', new URLSearchParams(window.location.search).get('origen') === 'comunidad' ? 'community' : 'public')
         formData.set('_funnel', JSON.stringify(getThyroidTrackingContext()))
-        action(formData)
+        startTransition(() => action(formData))
       }}
       aria-busy={pending}
       aria-describedby={state.error ? 'application-form-error' : undefined}
       className="scroll-mt-24 space-y-4 rounded-[1.75rem] border border-accent/25 bg-brand-dusk p-6 shadow-2xl md:p-8"
     >
-      <input type="hidden" name="_attribution" value={attribution} />
-      <input type="hidden" name="_funnel" value={funnel} />
       <div>
         <p className="text-fluid-xs font-semibold uppercase tracking-[0.18em] text-accent">
           Solicitud de plaza
         </p>
         <h2 className="headline mt-2 text-fluid-2xl text-white">Cuéntame desde dónde empiezas</h2>
         <p className="mt-2 text-fluid-sm text-muted">
-          Nombre, email, teléfono y unas preguntas sobre tu objetivo y disponibilidad.
-          Yo leo cada solicitud y te escribo por WhatsApp para acordar una videollamada.
+          Revisaré tu objetivo y disponibilidad y te escribiré por WhatsApp para acordar una videollamada. Solicitar plaza es gratis.
         </p>
       </div>
 
@@ -96,6 +88,8 @@ export default function ApplicationForm() {
         <Field label="Nombre" error={fieldError('name')} errorId="application-name-error">
           <input
             name="name"
+            minLength={2}
+            maxLength={100}
             autoComplete="name"
             required
             aria-invalid={Boolean(fieldError('name'))}
@@ -129,7 +123,7 @@ export default function ApplicationForm() {
           aria-describedby={fieldError('phone') ? 'application-phone-error application-phone-help' : 'application-phone-help'}
           className={FIELD_CLASS} placeholder="+34 600 000 000" />
       </Field>
-      <p id="application-phone-help" className="text-fluid-xs text-subtle">Indica un número con WhatsApp y prefijo de país. Te escribiré para acordar la videollamada.</p>
+      <p id="application-phone-help" className="text-fluid-xs text-subtle">Usa un número con WhatsApp. Por ejemplo, +34 si es de España.</p>
       <Field
         label="¿Qué quieres conseguir en estas 12 semanas?"
         error={fieldError('goal')}
@@ -139,12 +133,15 @@ export default function ApplicationForm() {
           name="goal"
           rows={4}
           required
+          minLength={20}
+          maxLength={1500}
           aria-invalid={Boolean(fieldError('goal'))}
-          aria-describedby={fieldError('goal') ? 'application-goal-error' : undefined}
+          aria-describedby={fieldError('goal') ? 'application-goal-error application-goal-help' : 'application-goal-help'}
           className={`${FIELD_CLASS} resize-y`}
           placeholder="Cuéntamelo con tus palabras…"
         />
       </Field>
+      <p id="application-goal-help" className="text-fluid-xs text-subtle">Mínimo 20 caracteres. Por ejemplo: «Quiero ganar fuerza y entrenar dos días por semana».</p>
       <Field
         label="Días que puedes entrenar"
         error={fieldError('days')}
@@ -172,6 +169,7 @@ export default function ApplicationForm() {
       >
         <textarea
           name="limitations"
+          maxLength={1000}
           rows={3}
           aria-invalid={Boolean(fieldError('limitations'))}
           aria-describedby={fieldError('limitations') ? 'application-limitations-error' : undefined}
