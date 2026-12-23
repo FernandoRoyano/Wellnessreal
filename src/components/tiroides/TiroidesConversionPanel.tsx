@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
 import TestTiroides from '@/components/tiroides/TestTiroides'
-import { trackLeadFormStart, trackSignUp, trackThyroidFunnel } from '@/lib/analytics'
+import { onTrackingConsent, trackLeadFormStart, trackSignUp, trackThyroidFunnel } from '@/lib/analytics'
 import { rememberGuideRequest } from '@/lib/guide-popup'
 
 const FIELD_CLASS =
@@ -17,15 +17,23 @@ export default function TiroidesConversionPanel({ showGuide = false }: { showGui
   const [submitError, setSubmitError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  useEffect(() => {
-    trackThyroidFunnel('thyroid_landing_view', { view_type: 'initial' })
+  const entryResource = useRef(showGuide ? 'guide' : 'test')
+  const viewed = useRef(false)
+  const engaged = useRef(false)
+  useEffect(() => onTrackingConsent(() => {
+    if (!viewed.current) {
+      trackThyroidFunnel('thyroid_landing_view', { view_type: 'initial', action: entryResource.current })
+      viewed.current = true
+    }
+    if (engaged.current) return
     const engagedViewTimer = window.setTimeout(() => {
       if (document.visibilityState === 'visible') {
+        engaged.current = true
         trackThyroidFunnel('thyroid_landing_view', { view_type: 'engaged' })
       }
     }, 5000)
     return () => window.clearTimeout(engagedViewTimer)
-  }, [])
+  }), [])
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()

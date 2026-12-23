@@ -46,6 +46,27 @@ test('la atribución conserva primera visita y origen comercial separado; sin co
   assert.equal(submitted.submission_page, '/valoracion')
 })
 
+test('Google orgánico conserva el artículo de entrada al pasar por la comunidad sin confundir anuncios', () => {
+  for (const [search, source, medium] of [['', 'google', 'organic'], ['?gclid=ad', undefined, undefined], ['?utm_source=boletin&utm_medium=email', 'boletin', 'email']]) {
+    let cookie = ''
+    const location = { pathname: '/blog/fuerza', search }
+    const document = { referrer: 'https://www.google.es/search?q=privado', get cookie() { return cookie }, set cookie(value) { cookie = value.split(';')[0] } }
+    const api = load('src/lib/tracking.ts', { '@/lib/article-attribution': article, '@/lib/cookie-consent': { hasTrackingConsent: () => true } }, { window: { location }, document })
+    api.captureAttribution()
+    location.pathname = '/comunidad/entrar'
+    location.search = '?next=/comunidad'
+    api.captureAttribution()
+    location.pathname = '/metodo-tiroides'
+    location.search = '?origen=comunidad'
+    const data = api.getAttributionForSubmit()
+    assert.equal(data.utm_source, source)
+    assert.equal(data.utm_medium, medium)
+    assert.equal(data.source_article, 'fuerza')
+    assert.equal(data.landing_page, '/blog/fuerza')
+    assert.ok(!cookie.includes('privado'))
+  }
+})
+
 test('el guardado de leads conserva el contexto validado y el tipo de solicitud', async () => {
   let saved
   const capture = load('src/lib/leadCapture.ts', { '@/lib/article-attribution': article, '@/lib/db/leads': { upsertLead: async input => { saved = input; return { id: 'test' } } } })

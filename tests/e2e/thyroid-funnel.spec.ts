@@ -8,6 +8,26 @@ test.beforeEach(async ({ page }) => {
   })
 })
 
+test('la oferta se mide una sola vez al aceptar las cookies después de entrar', async ({ page }) => {
+  const events: string[] = []
+  await page.route('https://www.googletagmanager.com/**', route => route.abort())
+  await page.route('**/api/funnel/tiroides/event', route => {
+    events.push(route.request().postDataJSON().eventName)
+    return route.fulfill({ status: 204 })
+  })
+  await page.goto('/metodo-tiroides?origen=comunidad')
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event('wr-consent-changed'))
+  })
+  expect(events).toEqual([])
+  await page.evaluate(() => {
+    localStorage.setItem('wr_cookie_consent_v2', 'accepted')
+    window.dispatchEvent(new Event('wr-consent-changed'))
+    window.dispatchEvent(new Event('wr-consent-changed'))
+  })
+  await expect.poll(() => events.slice().sort()).toEqual(['community_program_visit', 'thyroid_offer_view'])
+})
+
 test('el test conduce desde la portada hasta un resultado accionable', async ({ page }) => {
   await page.route('**/api/test-tiroides', async (route) => {
     await route.fulfill({

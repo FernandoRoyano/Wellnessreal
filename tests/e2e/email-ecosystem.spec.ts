@@ -9,7 +9,7 @@ test('una primera visita desde un anuncio elige cookies antes de guardar su camp
   await page.goto('/comunidad/entrar?utm_source=meta&utm_medium=paid_social&utm_campaign=community_intro&utm_content=resource_a&code=secret&email=private@example.com&fbclid=private-click')
   const banner = page.getByRole('region', { name: 'Aviso de cookies' })
   await expect(banner).toBeVisible()
-  await expect(banner.locator('.surface-card-accent')).toHaveCSS('background-color', 'rgb(22, 18, 43)')
+  await expect(banner.locator(':scope > div').first()).toHaveCSS('background-color', 'rgb(31, 26, 63)')
   expect((await context.cookies()).find(cookie => cookie.name === 'wr_attr')).toBeUndefined()
   await banner.getByRole('button', { name: 'Aceptar todas' }).click()
   await expect(banner).toHaveCount(0)

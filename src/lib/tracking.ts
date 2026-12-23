@@ -77,14 +77,17 @@ export function captureAttribution(): AttributionData {
   }
 
   const params = new URLSearchParams(window.location.search)
+  // Solo inferimos búsqueda si no hay una campaña o un identificador de anuncio.
+  const googleSearch = /^https:\/\/(?:www\.)?google\.(?:es|com)\/(?:search(?:\?|$)|$)/i.test(document.referrer)
+    && ![...params.keys()].some(key => /^(utm_|gclid$|gbraid$|wbraid$|fbclid$|msclkid$)/i.test(key))
   const data: AttributionData = {
-    utm_source: params.get('utm_source') || undefined,
-    utm_medium: params.get('utm_medium') || undefined,
+    utm_source: params.get('utm_source') || (googleSearch ? 'google' : undefined),
+    utm_medium: params.get('utm_medium') || (googleSearch ? 'organic' : undefined),
     utm_campaign: params.get('utm_campaign') || undefined,
     utm_term: params.get('utm_term') || undefined,
     utm_content: params.get('utm_content') || undefined,
-    referrer: document.referrer || undefined,
-    landing_page: window.location.pathname + window.location.search,
+    referrer: document.referrer.split(/[?#]/)[0] || undefined,
+    landing_page: window.location.pathname,
     first_seen_at: new Date().toISOString(),
   }
 
@@ -152,7 +155,8 @@ export function getAttributionForSubmit(): AttributionData {
   const fbpCookie = getCookie('_fbp')
   return {
     ...stored,
-    source_article: sanitizeArticleSource(new URLSearchParams(window.location.search).get('articulo')),
+    source_article: sanitizeArticleSource(new URLSearchParams(window.location.search).get('articulo'))
+      ?? sanitizeArticleSource(stored.landing_page?.match(/^\/blog\/([^/?#]+)/)?.[1]),
     submission_page: window.location.pathname,
     fbc: stored.fbc || fbcCookie || undefined,
     fbp: fbpCookie || stored.fbp || undefined,

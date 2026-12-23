@@ -102,9 +102,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
               strategy="afterInteractive"
             />
-            <Script id="gtag-init" strategy="afterInteractive">
-              {`if(!location.pathname.startsWith('/comunidad')){gtag('js',new Date());gtag('config','${GA_ID}',{send_page_view:false});}`}
-            </Script>
           </>
         )}
       </head>

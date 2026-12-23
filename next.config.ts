@@ -145,6 +145,21 @@ const nextConfig: NextConfig = {
       },
       // Old WordPress blog posts (redirect to blog)
       {
+        source: '/creatina-todo-lo-que-necesitas-saber',
+        destination: '/blog/creatina-mujeres-guia-evidencia',
+        permanent: true,
+      },
+      {
+        source: '/sueno-estrategias-para-dormir-mejor',
+        destination: '/blog/dormir-mal-arruina-tu-progreso',
+        permanent: true,
+      },
+      {
+        source: '/todo-lo-que-necesitas-saber-sobre-la-proteina-de-suero',
+        destination: '/blog/tipos-proteina-polvo-guia-mujeres',
+        permanent: true,
+      },
+      {
         source: '/todo-lo-que-necesitas-saber-sobre-metodos-anticonceptivos',
         destination: '/blog',
         permanent: true,
