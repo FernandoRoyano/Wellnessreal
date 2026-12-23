@@ -3,7 +3,8 @@
 import { startTransition, useActionState, useEffect, useRef } from 'react'
 import { ArrowRight, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react'
 import { applyToThyroidProgram, type ThyroidApplicationState } from './actions'
-import { getThyroidTrackingContext, trackGenerateLead } from '@/lib/analytics'
+import { getThyroidTrackingContext, trackGenerateLead, trackLeadFormStart } from '@/lib/analytics'
+import { hasTrackingConsent } from '@/lib/cookie-consent'
 import { getAttributionForSubmit } from '@/lib/tracking'
 
 const INITIAL_STATE: ThyroidApplicationState = { success: false }
@@ -13,6 +14,7 @@ const FIELD_CLASS =
 export default function ApplicationForm() {
   const [state, action, pending] = useActionState(applyToThyroidProgram, INITIAL_STATE)
   const trackedSuccess = useRef(false)
+  const trackedStart = useRef(false)
   const formRef = useRef<HTMLFormElement>(null)
   const successRef = useRef<HTMLDivElement>(null)
 
@@ -59,6 +61,11 @@ export default function ApplicationForm() {
     <form
       id="solicitud-formulario"
       method="post"
+      onInput={() => {
+        if (trackedStart.current || !hasTrackingConsent()) return
+        trackedStart.current = true
+        trackLeadFormStart('metodo_tiroides_application')
+      }}
       ref={formRef}
       onSubmit={event => {
         // Evita que React vacíe los campos cuando la acción devuelve un error de validación.

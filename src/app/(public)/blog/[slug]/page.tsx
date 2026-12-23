@@ -27,6 +27,21 @@ export async function generateStaticParams() {
   }
 }
 
+const searchSnippets: Record<string, { title: string; description: string }> = {
+  'levotiroxina-y-ejercicio': {
+    title: '¿Puedo hacer ejercicio después de tomar levotiroxina?',
+    description: 'Si entrenas por la mañana, descubre qué tener en cuenta con el desayuno, el café y los suplementos, y qué consultar antes de cambiar tu rutina.',
+  },
+  'mejor-ejercicio-hipotiroidismo': {
+    title: '¿Qué ejercicio hacer con hipotiroidismo? Fuerza y cardio',
+    description: 'Un ejemplo de semana con fuerza, cardio y paseos. Cómo empezar tras meses sin entrenar, ajustar el esfuerzo y reconocer cuándo consultar.',
+  },
+  'rutina-fuerza-casa-hipotiroidismo': {
+    title: 'Hipotiroidismo: rutina de fuerza en casa 2 días por semana',
+    description: 'Ejercicios ilustrados con silla, pared y mancuerna. Prepara el espacio, elige el esfuerzo y aprende a progresar con dos sesiones semanales.',
+  },
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const post = await getPostBySlug(slug)
@@ -34,10 +49,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return { title: 'Post no encontrado | WellnessReal' }
 
   const ogImage = post.main_image_url || '/images/portada-WR.jpg'
+  const snippet = searchSnippets[slug]
 
   return {
-    title: post.title,
-    description: post.excerpt,
+    title: snippet?.title ?? post.title,
+    description: snippet?.description ?? post.excerpt,
     ...(getBlogPartner(slug) ? { robots: { index: false, follow: true, googleBot: { index: false, follow: true } } } : {}),
     alternates: {
       canonical: `https://wellnessreal.es/blog/${slug}`,

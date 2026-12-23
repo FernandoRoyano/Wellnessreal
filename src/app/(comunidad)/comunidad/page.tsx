@@ -154,12 +154,12 @@ export default async function ComunidadHome() {
         </div>
       </section>
 
-      {!hasPremium && <ProgramInvitation hasPremium={false} />}
       {!hasPremium && <section className="my-8 border-t border-border-subtle pt-7 text-center" aria-labelledby="community-email-heading">
-        <h2 id="community-email-heading" className="headline text-fluid-2xl">Si quieres seguir también por email</h2>
-        <p className="mx-auto my-4 max-w-xl text-muted">Puedes solicitar ideas prácticas y conocer los servicios de Fernando. Esta elección es independiente del acceso gratuito y puedes darte de baja cuando quieras.</p>
+        <h2 id="community-email-heading" className="headline text-fluid-2xl">¿Te ayudo a organizar tu semana por email?</h2>
+        <p className="mx-auto my-4 max-w-xl text-muted">En cinco correos te explicaré cómo usar el planificador, ajustar el esfuerzo y decidir si te interesa el acompañamiento de Método BASE. La suscripción es gratuita y opcional.</p>
         <FooterNewsletterForm source="community" initialEmail={member.email} />
       </section>}
+      {!hasPremium && <ProgramInvitation hasPremium={false} />}
 
       <section className="community-bottom-grid">
         <div>

@@ -32,7 +32,30 @@ export function trackBlogCtaClick(
 }
 
 export function trackLeadFormStart(method: string): void {
-  fireEvent('form_start', { form_name: method })
+  // GA4 puede emitir form_start automáticamente; distinguimos el inicio de la solicitud.
+  fireEvent(method === 'metodo_tiroides_application' ? 'application_start' : 'form_start', { form_name: method })
+}
+
+// Las vistas de oferta solo empiezan a contar cuando se acepta la medición.
+export function onTrackingConsent(start: () => void | (() => void)) {
+  let active = false
+  let stop: void | (() => void)
+  const sync = () => {
+    const allowed = hasTrackingConsent()
+    if (active === allowed) return
+    active = allowed
+    if (allowed) stop = start()
+    else {
+      stop?.()
+      stop = undefined
+    }
+  }
+  sync()
+  window.addEventListener('wr-consent-changed', sync)
+  return () => {
+    window.removeEventListener('wr-consent-changed', sync)
+    stop?.()
+  }
 }
 
 /** Newsletter/guide form submitted */
@@ -110,6 +133,9 @@ export function trackThyroidFunnel(
   const attribution = new URLSearchParams(window.location.search)
   const storedAttribution = getStoredAttribution()
   const context = getThyroidTrackingContext()
+  if (!context) return
+  const article = window.location.pathname?.match(/^\/blog\/([a-z0-9-]{1,100})$/)?.[1]
+  if (event === 'community_entry_click' && article) safeMetadata.page = article
   const payload = {
     eventName: event,
     leadId: window.localStorage.getItem(THYROID_LEAD_KEY),

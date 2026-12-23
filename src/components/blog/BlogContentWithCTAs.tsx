@@ -15,7 +15,12 @@ interface Props {
   showCtas?: boolean
 }
 
-/** Primer CTA (~30%): captar el email con el lead magnet adecuado. */
+const weeklyQuestions: Record<string, string> = {
+  'levotiroxina-y-ejercicio': '¿Entrenas antes o después de desayunar?',
+  'mejor-ejercicio-hipotiroidismo': '¿Cómo encajan la fuerza y el cardio en tu semana?',
+  'rutina-fuerza-casa-hipotiroidismo': '¿Qué dos días podrías entrenar en casa?',
+}
+
 function GuideCtaBanner({ isThyroid, sourceSlug }: { isThyroid?: boolean; sourceSlug: string }) {
   const offerLesson = isThyroid && ['hashimoto-entrenamiento-fuerza', 'cansancio-e-hipotiroidismo'].includes(sourceSlug)
   const cfg = offerLesson
@@ -28,8 +33,8 @@ function GuideCtaBanner({ isThyroid, sourceSlug }: { isThyroid?: boolean; source
     : isThyroid
     ? {
         eyebrow: 'Comunidad gratuita',
-        title: 'Lleva estas ideas a una primera semana posible',
-        desc: 'Lecciones, un planificador semanal y un espacio para dudas generales. Acceso gratuito con tu email.',
+        title: weeklyQuestions[sourceSlug] ?? '¿Qué puedes hacer esta semana?',
+        desc: 'Usa el planificador de la comunidad para elegir cuándo entrenar y anotar una alternativa. Recibe el enlace de acceso por email, sin contraseña.',
         href: '/comunidad/entrar',
       }
     : {
@@ -48,7 +53,7 @@ function GuideCtaBanner({ isThyroid, sourceSlug }: { isThyroid?: boolean; source
           <h3 className="text-lg font-bold text-white mb-1">{cfg.title}</h3>
           <p className="text-sm text-gray-400">{cfg.desc}</p>
         </div>
-        {isThyroid ? <CommunityLink href={cfg.href} source={offerLesson ? 'blog_inline_lesson' : 'blog_inline'} className="btn-brand flex-shrink-0 px-6 py-3 text-sm">{offerLesson ? 'Ver la lección gratis' : 'Entrar gratis'}</CommunityLink> : <Link
+        {isThyroid ? <CommunityLink href={cfg.href} source={offerLesson ? 'blog_inline_lesson' : 'blog_inline'} className="btn-brand flex-shrink-0 px-6 py-3 text-sm">{offerLesson ? 'Ver la lección gratis' : 'Entrar en la comunidad gratis'}</CommunityLink> : <Link
           href={withArticleSource(cfg.href, sourceSlug)}
           onClick={() => trackBlogCtaClick(sourceSlug, cfg.href, 'inline')}
           className="flex-shrink-0 px-6 py-3 rounded-lg font-bold text-sm transition hover:scale-105"
