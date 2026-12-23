@@ -14,6 +14,17 @@ export async function getPostSummaries(page: number, pageSize: number, categoryI
 
 // --- Public queries ---
 
+export async function getPublishedPostDates() {
+  const { data, error } = await supabase
+    .from('posts')
+    .select('slug,published_at,updated_at')
+    .eq('published', true)
+    .order('published_at', { ascending: false })
+    .returns<Pick<PostWithCategory, 'slug' | 'published_at' | 'updated_at'>[]>()
+  if (error) throw new Error(`[Blog:getPublishedPostDates] ${error.message}`)
+  return data ?? []
+}
+
 export async function getAllPosts(): Promise<PostWithCategory[]> {
   const { data, error } = await supabase
     .from('posts')

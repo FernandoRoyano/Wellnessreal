@@ -29,7 +29,7 @@ const posts = [slug, 'entrenamiento-habitual'].map(slug => ({
   slug, title: 'Lectura', excerpt: 'Introducción', author: 'Fernando Royano', content,
   published_at: '2026-11-06T09:00:00Z', updated_at: '2026-11-06T09:00:00Z',
 }))
-const db = { getPostBySlug: async slug => posts.find(post => post.slug === slug), getAllPosts: async () => posts, getRelatedPosts: async () => [] }
+const db = { getPostBySlug: async slug => posts.find(post => post.slug === slug), getPublishedPostDates: async () => posts, getRelatedPosts: async () => [] }
 const Link = ({ children, href }) => React.createElement('a', { href }, children)
 const articleDependencies = {
   '@/lib/community-entry': load('src/lib/community-entry.ts'),
@@ -70,6 +70,36 @@ test('el sitemap omite la colaboración aunque esté publicada y conserva artíc
   const urls = (await sitemap()).map(row => row.url)
   assert.ok(!urls.includes(`https://wellnessreal.es/blog/${slug}`))
   assert.ok(urls.includes(`https://wellnessreal.es/blog/${posts[1].slug}`))
+  assert.equal(urls.filter(url => url.includes('/blog/')).length, 1)
+})
+
+test('el sitemap refleja altas, revisiones y retiradas sin mantener enlaces fijos', async () => {
+  let published = []
+  const { default: sitemap, dynamic } = load('src/app/sitemap.ts', {
+    '@/lib/db/posts': { getPublishedPostDates: async () => published },
+    '@/lib/blog-partners': partners,
+  })
+  assert.equal(dynamic, 'force-dynamic')
+  const blog = 'https://wellnessreal.es/blog'
+  const url = `${blog}/rutina-fuerza-casa-hipotiroidismo`
+  assert.ok(!(await sitemap()).some(page => page.url === url))
+  published = [{ ...posts[1], slug: url.split('/').pop(), updated_at: null }]
+  assert.equal((await sitemap()).find(page => page.url === url).lastModified.getTime(), Date.parse(posts[1].published_at))
+  published[0].updated_at = '2026-12-23T12:00:00Z'
+  const updated = await sitemap()
+  for (const target of [blog, url]) {
+    assert.equal(updated.find(page => page.url === target).lastModified.getTime(), Date.parse(published[0].updated_at))
+  }
+  published = []
+  assert.ok(!(await sitemap()).some(page => page.url === url))
+})
+
+test('un fallo del catálogo no devuelve un sitemap parcial', async () => {
+  const sitemap = load('src/app/sitemap.ts', {
+    '@/lib/db/posts': { getPublishedPostDates: async () => { throw new Error('Catálogo no disponible') } },
+    '@/lib/blog-partners': partners,
+  }).default
+  await assert.rejects(sitemap(), /Catálogo no disponible/)
 })
 
 test('el artículo conserva los enlaces externos y suprime las promociones automáticas propias', async () => {
