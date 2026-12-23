@@ -1,13 +1,27 @@
 import type { MetadataRoute } from 'next'
-import { getAllPosts } from '@/lib/db/posts'
+import { getPublishedPostDates } from '@/lib/db/posts'
 import { getBlogPartner } from '@/lib/blog-partners'
 
 const SITE_URL = 'https://wellnessreal.es'
 const STATIC_PAGES_UPDATED_AT = new Date('2026-10-16')
 
-export const revalidate = 3600
+// Las publicaciones también pueden llegar directamente desde Supabase.
+export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Si falla la consulta, evitar servir un XML incompleto como respuesta válida.
+  const posts = await getPublishedPostDates()
+  const blogPages = posts.filter(post => !getBlogPartner(post.slug)).map(post => ({
+    url: `${SITE_URL}/blog/${post.slug}`,
+    lastModified: new Date(post.updated_at || post.published_at),
+    changeFrequency: 'monthly' as const,
+    priority: 0.6,
+  }))
+  const blogUpdatedAt = blogPages.reduce(
+    (latest, page) => page.lastModified > latest ? page.lastModified : latest,
+    STATIC_PAGES_UPDATED_AT,
+  )
+
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: SITE_URL,
@@ -143,7 +157,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${SITE_URL}/blog`,
-      lastModified: STATIC_PAGES_UPDATED_AT,
+      lastModified: blogUpdatedAt,
       changeFrequency: 'weekly',
       priority: 0.8,
     },
@@ -167,31 +181,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ]
 
-  // Blog posts from Supabase
-  let blogPages: MetadataRoute.Sitemap = []
-  try {
-    const posts = await getAllPosts()
-    blogPages = posts.filter((post) => !getBlogPartner(post.slug)).map((post) => ({
-      url: `${SITE_URL}/blog/${post.slug}`,
-      lastModified: new Date(post.updated_at || post.published_at),
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    }))
-  } catch {
-    // Supabase not configured or unavailable — skip blog posts
-  }
-
-  // Mantener estos artículos publicados aunque la consulta devuelva datos antiguos.
-  const publishedArticleSlugs = [
-    'rutina-fuerza-casa-hipotiroidismo',
-    'entrenador-online-hipotiroidismo',
-    'retomar-entrenamiento-fuerza-despues-paron',
-  ]
-  const blogUrls = new Set(blogPages.map((page) => page.url))
-  const missingArticlePages: MetadataRoute.Sitemap = publishedArticleSlugs
-    .map((slug) => `${SITE_URL}/blog/${slug}`)
-    .filter((url) => !blogUrls.has(url))
-    .map((url) => ({ url, changeFrequency: 'monthly', priority: 0.6 }))
-
-  return [...staticPages, ...blogPages, ...missingArticlePages]
+  return [...staticPages, ...blogPages]
 }
