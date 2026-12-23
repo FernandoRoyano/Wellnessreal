@@ -104,12 +104,10 @@ export default async function EntrenamientoOnlinePage({ searchParams }: { search
       />
 
       {/* ═══════════════ HERO ═══════════════ */}
-      <section className="relative py-fluid-xl overflow-hidden bg-brand-deep">
-        <div className="absolute inset-0 bg-radial-accent opacity-70" />
-        <div className="absolute inset-0 bg-grid-soft opacity-40" />
+      <section className="relative py-9 md:py-fluid-lg overflow-hidden bg-brand-deep">
         <Container>
-          <div className="relative grid md:grid-cols-2 gap-fluid-md items-center">
-            <div className="space-y-6">
+          <div className="relative grid grid-cols-1 md:grid-cols-[1.25fr_1fr] gap-fluid-md items-center">
+            <div className="min-w-0 space-y-5">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-border-subtle bg-accent-muted backdrop-blur-sm animate-fade-in">
                 <Sparkles className="w-3.5 h-3.5 text-accent" />
                 <span className="text-fluid-xs font-semibold tracking-wider uppercase text-accent">
@@ -117,13 +115,12 @@ export default async function EntrenamientoOnlinePage({ searchParams }: { search
                 </span>
               </div>
 
-              <h1 className="headline text-fluid-6xl text-white animate-fade-up">
-                Entrenamiento online <span className="text-gradient-brand">personalizado.</span>
+              <h1 className="headline text-[clamp(2rem,10vw,3.8rem)] leading-[1.05] text-white md:text-[clamp(2.25rem,5vw,4.75rem)]">
+                Entrenamiento online personalizado.
               </h1>
 
               <p className="text-fluid-xl text-white/85 leading-relaxed max-w-xl font-medium animate-fade-up [animation-delay:100ms]">
-                Doce semanas de programación completamente individual, seguimiento semanal y ajustes.{' '}
-                <span className="text-accent font-semibold">Adaptado a tu vida, no al revés.</span>
+                Un plan individual con seguimiento semanal y ajustes. <strong className="mt-2 block text-white">12 semanas · 750 €</strong>
               </p>
 
               <p className="text-fluid-base text-muted leading-relaxed max-w-xl">
@@ -131,12 +128,12 @@ export default async function EntrenamientoOnlinePage({ searchParams }: { search
                 También trabajo con otros objetivos: primero revisamos qué necesitas y si puedo ayudarte.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 animate-fade-up [animation-delay:200ms]">
-                <Link href={valuationHref} className="btn-brand text-fluid-base">
+              <div className="flex flex-col xl:flex-row gap-3">
+                <Link href={valuationHref} className="btn-brand px-4 text-fluid-base">
                   Solicitar valoración individual
                   <ArrowRight className="w-4 h-4" />
                 </Link>
-                <a href="#precio" className="btn-ghost text-fluid-base">Ver precio y condiciones</a>
+                <a href="#precio" className="btn-ghost px-4 text-fluid-base">Ver precio y condiciones</a>
               </div>
             </div>
 

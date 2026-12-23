@@ -75,6 +75,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound()
 
   const partner = getBlogPartner(slug)
+  const article = stripLeadingH1(post.content)
+  const minutes = Math.max(1, Math.ceil(article.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).length / 220))
+  const dateOptions = { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' } as const
+  const published = new Date(post.published_at).toLocaleDateString('es-ES', dateOptions)
+  const updated = new Date(post.updated_at).toLocaleDateString('es-ES', dateOptions)
   const relatedPosts = partner ? [] : await getRelatedPosts(slug, post.category_id, 3)
 
   // Los artículos de tiroides funnelizan a su propia guía y a la comunidad,
@@ -105,13 +110,12 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       />
 
       {/* ═══════════════ HERO DEL POST ═══════════════ */}
-      <section className="relative pt-fluid-lg pb-fluid-sm bg-brand-deep overflow-hidden">
-        <div className="absolute inset-0 bg-radial-accent opacity-50" />
+      <section className="relative pt-5 pb-3 md:pt-10 bg-brand-deep">
         <Container>
-          <div className="relative max-w-4xl mx-auto">
+          <div className="relative max-w-3xl mx-auto">
             <Link
               href="/blog"
-              className="inline-flex items-center gap-2 text-fluid-sm text-muted hover:text-accent transition-colors mb-6 group"
+              className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-accent transition-colors mb-3 mr-5 group"
             >
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
               Volver al blog
@@ -123,11 +127,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </span>
             )}
 
-            <h1 className="headline text-fluid-5xl text-white mb-6 leading-[1.1]">
+            <h1 className="headline text-[clamp(2rem,5vw,3.8rem)] text-white mb-5 leading-[1.1]">
               {post.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-5 text-fluid-sm text-muted pb-6 border-b border-border-subtle">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted pb-4 border-b border-border-subtle">
               <span className="inline-flex items-center gap-2">
                 <User className="w-4 h-4 text-accent" />
                 {hasFernandoAuthor ? (
@@ -136,16 +140,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
               </span>
               <span className="inline-flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-accent" />
-                {new Date(post.published_at).toLocaleDateString('es-ES', {
-                  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid',
-                })}
+                <time dateTime={post.published_at}>{published}</time>
               </span>
-              {post.read_time && (
-                <span className="inline-flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-accent" />
-                  {post.read_time}
-                </span>
+              {updated !== published && Date.parse(post.updated_at) > Date.parse(post.published_at) && (
+                <span>Actualizado: <time dateTime={post.updated_at}>{updated}</time></span>
               )}
+              <span className="inline-flex items-center gap-2">
+                <Clock className="w-4 h-4 text-accent" aria-hidden="true" />
+                {post.read_time || `${minutes} min aprox.`}
+              </span>
             </div>
           </div>
         </Container>
@@ -153,33 +156,38 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
 
       {/* ═══════════════ IMAGEN DESTACADA ═══════════════ */}
       {post.main_image_url && (
-        <section className="bg-brand-deep pb-fluid-md">
+        <section className="bg-brand-deep pb-3">
           <Container>
-            <div className="max-w-4xl mx-auto">
+            <details className="max-w-3xl mx-auto" open={partner ? true : undefined}>
+              <summary className="cursor-pointer py-3 text-sm font-semibold text-muted hover:text-white">Portada del artículo</summary>
               <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-border-subtle shadow-xl">
                 <Image
                   src={post.main_image_url}
                   alt={post.main_image_alt || post.title}
                   fill
-                  priority
                   sizes="(max-width: 896px) 100vw, 896px"
                   className="object-cover"
                 />
               </div>
-            </div>
+            </details>
           </Container>
         </section>
       )}
 
       {/* ═══════════════ CONTENIDO ═══════════════ */}
-      <section data-lead-resource={isThyroid ? 'tiroides' : 'guia'} className="bg-brand-deep pb-fluid-xl">
+      <section data-lead-resource={isThyroid ? 'tiroides' : 'guia'} className="reading-area bg-brand-deep pb-fluid-xl">
         <Container>
-          <div className="max-w-3xl mx-auto">
-            <p className="text-fluid-xl text-white/85 leading-relaxed mb-fluid-md pb-fluid-sm border-b border-border-subtle font-medium">
+          <div className="mx-auto max-w-3xl">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" className="size-5 accent-brand-violet" name="light-reading" />
+              Leer con fondo claro
+            </label>
+            <p className="text-fluid-lg leading-relaxed mt-3 mb-6 pb-5 border-b border-current/20 font-medium">
               {post.excerpt}
             </p>
-
-            <BlogContentWithCTAs content={stripLeadingH1(post.content)} isThyroid={isThyroid} sourceSlug={slug} showCtas={!partner} />
+          </div>
+          <BlogContentWithCTAs content={article} isThyroid={isThyroid} sourceSlug={slug} showCtas={!partner} />
+          <div className="mx-auto max-w-3xl">
             {hasWeeklyLog && <WeeklyLogDownload />}
             {hasFernandoAuthor && !partner && (
               <aside aria-labelledby="sobre-el-autor" className="mt-12 border-t border-border-subtle pt-7">

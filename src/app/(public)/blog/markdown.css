@@ -4,7 +4,43 @@
    Los colores usan las CSS vars del design system para mantener consistencia.
    ───────────────────────────────────────────── */
 
+.reading-area {
+  color: #ededf5;
+}
+
+.reading-area:has([name="light-reading"]:checked) {
+  background-color: var(--color-paper);
+  color: var(--color-brand-deep);
+  --color-brand-yellow: var(--color-brand-violet);
+}
+
+.reading-area:has([name="light-reading"]:checked) :is(
+  .markdown-content,
+  .markdown-content :is(p, ol, ul, em, blockquote, pre code, td, th),
+  #sobre-el-autor,
+  [aria-labelledby="sobre-el-autor"] :is(p, a)
+) {
+  color: var(--color-brand-deep) !important;
+}
+
+.reading-area:has([name="light-reading"]:checked) .markdown-content :is(th, pre) {
+  background-color: #ece5f1;
+}
+
+.reading-area:has([name="light-reading"]:checked) .markdown-content :is(th, td) {
+  border-color: #ccc2d7 !important;
+}
+
+.reading-area:has([name="light-reading"]:checked) :is(.markdown-content a, [aria-labelledby="sobre-el-autor"] a) {
+  text-decoration-color: currentColor !important;
+}
+
+.reading-area:has([name="light-reading"]:checked) :focus-visible {
+  outline-color: #9167e9;
+}
+
 .markdown-content {
+  overflow-wrap: anywhere;
   font-size: 1.125rem;
   line-height: 1.75;
   color: #ededf5 !important;
@@ -40,7 +76,7 @@
 }
 
 .markdown-content strong {
-  color: var(--color-brand-yellow) !important;
+  color: inherit !important;
   font-weight: 700 !important;
 }
 
@@ -137,6 +173,9 @@
 }
 
 .markdown-content table {
+  display: block;
+  overflow-x: auto;
+  overflow-wrap: normal;
   width: 100% !important;
   border-collapse: collapse !important;
   margin: 2rem 0 !important;
@@ -155,5 +194,5 @@
   font-weight: 600 !important;
   text-transform: uppercase !important;
   letter-spacing: 0.05em !important;
-  font-size: 0.8rem !important;
+  font-size: 0.875rem !important;
 }

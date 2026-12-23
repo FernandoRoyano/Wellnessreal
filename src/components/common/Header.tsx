@@ -9,7 +9,7 @@ import { Menu, X } from 'lucide-react'
 import { CommunityLink } from '@/components/comunidad/CommunityLink'
 
 const navigationItems = [
-  { href: '/tiroides', label: 'Tiroides' },
+  { href: '/tiroides', label: 'Test y guías de tiroides' },
   { href: '/servicios/entrenamiento-online', label: 'Entrenamiento' },
   { href: '/blog', label: 'Blog' },
   { href: '/metodo-tiroides', label: 'Método BASE' },
@@ -43,7 +43,7 @@ export default function Header() {
       className={
         'sticky top-0 z-50 transition-all duration-300 ' +
         (scrolled
-          ? 'bg-brand-deep/95 border-b border-border-subtle shadow-lg md:bg-brand-deep/85 md:backdrop-blur-xl'
+          ? 'bg-brand-deep border-b border-border-subtle shadow-md'
           : 'bg-brand-deep/95 border-b border-transparent md:bg-brand-deep/60 md:backdrop-blur-sm')
       }
     >

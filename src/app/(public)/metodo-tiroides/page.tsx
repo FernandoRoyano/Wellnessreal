@@ -94,26 +94,24 @@ export default async function MetodoTiroidesPage() {
   return (
     <>
       <OfferViewTracker />
-      <section className="relative overflow-hidden bg-brand-deep py-[clamp(4rem,8vw,7.5rem)]">
-        <div className="absolute inset-0 bg-grid-soft opacity-35" />
-        <div className="absolute -right-32 top-12 h-[34rem] w-[34rem] rounded-full bg-accent/10 blur-[120px]" />
+      <section className="relative overflow-hidden bg-brand-deep py-[clamp(2rem,5vw,5rem)]">
         <Container>
-          <div className="relative grid items-center gap-fluid-lg lg:grid-cols-[1.08fr_0.92fr]">
-            <div>
+          <div className="relative grid grid-cols-1 items-center gap-7 lg:grid-cols-[1.08fr_0.92fr] lg:gap-fluid-lg">
+            <div className="min-w-0">
               <span className="eyebrow">
-                Método BASE Tiroides · 12 semanas
+                Método BASE Tiroides
               </span>
-              <h1 className="headline mt-5 text-fluid-5xl leading-[1.02] text-white">
+              <h1 className="headline mt-4 text-[clamp(2rem,9vw,3.8rem)] leading-[1.06] text-white lg:text-[clamp(2.6rem,4.6vw,4rem)]">
                 Entrenamiento de fuerza con hipotiroidismo y Hashimoto.
-                <span className="mt-2 block text-gradient-brand">
-                  Fuerza que encaja en tu semana.
-                </span>
               </h1>
               <p className="mt-6 max-w-2xl text-fluid-lg leading-relaxed text-muted">
-                Doce semanas de fuerza adaptada, hábitos y seguimiento en grupo reducido con
-                Fernando Royano. Para mujeres con hipotiroidismo o Hashimoto, según su energía,
-                experiencia y horarios.
+                Entrena dos o tres días por semana con Fernando Royano. En un grupo de {THYROID_PROGRAM.groupSize}, tendrás seguimiento semanal y dos revisiones individuales.
               </p>
+              <div className="mt-5 grid grid-cols-3 divide-x divide-white/15 border-y border-white/15 py-4 text-center">
+                <Stat value={THYROID_PROGRAM.duration} label="duración" />
+                <Stat value={String(THYROID_PROGRAM.capacity)} label="plazas máx." />
+                <Stat value={`${THYROID_PROGRAM.price} €`} label="precio total" />
+              </div>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <a href={primaryHref} className="btn-brand px-7 py-4 text-fluid-base">
                   {primaryCta} <ArrowRight className="h-4 w-4" />
@@ -134,7 +132,6 @@ export default async function MetodoTiroidesPage() {
                   <p className="mt-4 flex items-center gap-2 text-fluid-xs text-subtle">
                     <ShieldCheck className="h-4 w-4 text-accent" /> Solicitar no es pagar. Primero comprobamos si encaja contigo.
                   </p>
-                  <p className="mt-2 text-fluid-xs text-subtle">Acceso por solicitud y plazas limitadas para poder revisar cada caso personalmente.</p>
                 </>
               ) : (
                 <p className="mt-4 text-fluid-xs text-subtle">Las solicitudes de esta edición están cerradas.</p>
@@ -142,7 +139,6 @@ export default async function MetodoTiroidesPage() {
             </div>
 
             <div className="relative mx-auto w-full max-w-md">
-              <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-accent/20 via-transparent to-brand-purple/20 blur-2xl" />
               <div className="relative overflow-hidden rounded-[1.8rem] border border-white/10 bg-brand-dusk shadow-2xl">
                 <div className="relative aspect-[4/3]">
                   <Image
@@ -163,11 +159,6 @@ export default async function MetodoTiroidesPage() {
                     14 años convirtiendo “sé lo que debería hacer” en planes que caben en una semana
                     real.
                   </p>
-                  <div className="mt-5 grid grid-cols-3 divide-x divide-white/10 border-t border-white/10 pt-5 text-center">
-                    <Stat value="12" label="semanas" />
-                    <Stat value={String(THYROID_PROGRAM.capacity)} label="plazas máximas" />
-                    <Stat value={`${THYROID_PROGRAM.price} €`} label="programa completo" />
-                  </div>
                 </div>
               </div>
             </div>
@@ -175,39 +166,21 @@ export default async function MetodoTiroidesPage() {
         </Container>
       </section>
 
-      <section className="bg-brand-dusk py-fluid-lg">
-        <Container>
-          <div className="mx-auto max-w-4xl text-center">
-            <p className="text-fluid-xl leading-relaxed text-white/90">
-              El problema rara vez es que no sepas que deberías moverte, comer mejor o descansar. El
-              problema es convertir todo eso en decisiones concretas cuando{' '}
-              <span className="font-semibold text-accent">
-                tu energía, tus horarios y tu cuerpo no responden igual cada semana.
-              </span>
-            </p>
-          </div>
-        </Container>
-      </section>
-
-      <section id="programa" className="bg-brand-deep py-fluid-xl scroll-mt-24">
+      <section id="programa" className="bg-paper py-fluid-lg scroll-mt-24 text-brand-ink">
         <Container>
           <div className="mx-auto max-w-5xl">
             <div className="max-w-3xl">
-              <span className="eyebrow">Lo que vas a recibir</span>
-              <h2 className="headline mt-4 text-fluid-4xl text-white">
-                Un sistema acompañado, no una carpeta con rutinas.
+              <h2 className="headline text-fluid-4xl">
+                Qué incluye el programa
               </h2>
-              <p className="mt-4 text-fluid-base leading-relaxed text-muted">
-                Cada pieza existe para ayudarte a ejecutar, observar y ajustar. Sin convertir tu
-                diagnóstico en una identidad ni tu semana en un examen.
-              </p>
             </div>
-            <div className="mt-10 grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-7 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
               {THYROID_PROGRAM_INCLUDES.map(({ icon: Icon, title, description }) => (
-                <article key={title} className="bg-brand-dusk p-6">
-                  <Icon className="h-6 w-6 text-accent" />
-                  <h3 className="mt-5 text-fluid-lg font-semibold text-white">{title}</h3>
-                  <p className="mt-2 text-fluid-sm leading-relaxed text-muted">{description}</p>
+                <article key={title} className="border-t border-brand-deep/20 py-5">
+                  <h3 className="flex items-center gap-3 text-fluid-lg leading-snug">
+                    <Icon className="size-5 shrink-0 text-brand-violet" aria-hidden="true" />{title}
+                  </h3>
+                  <p className="mt-2 text-base leading-relaxed">{description}</p>
                 </article>
               ))}
             </div>
@@ -215,19 +188,17 @@ export default async function MetodoTiroidesPage() {
         </Container>
       </section>
 
-      <section className="bg-brand-deep py-fluid-xl" aria-labelledby="semana-programa">
+      <section className="bg-brand-deep py-fluid-lg" aria-labelledby="semana-programa">
         <Container>
           <div className="mx-auto max-w-5xl">
             <div className="grid gap-fluid-lg lg:grid-cols-[0.72fr_1.28fr] lg:items-end">
               <div>
-                <span className="eyebrow">Una semana dentro</span>
-                <h2 id="semana-programa" className="headline mt-4 text-fluid-4xl text-white">
-                  No tienes que adivinar el siguiente paso.
+                  <h2 id="semana-programa" className="headline text-fluid-4xl text-white">
+                    Una semana en Método BASE
                 </h2>
               </div>
               <p className="max-w-2xl text-fluid-base leading-relaxed text-muted">
-                El valor no está en recibir más información. Está en ejecutar una semana razonable,
-                observar qué ocurre y utilizar ese contexto para tomar la siguiente decisión.
+                Por ejemplo, puedes reservar martes y viernes para fuerza, anotar cómo te has sentido y revisar conmigo qué ajustar para la semana siguiente.
               </p>
             </div>
             <ol className="mt-10 grid overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-2 lg:grid-cols-4">
@@ -239,8 +210,8 @@ export default async function MetodoTiroidesPage() {
                 </li>
               ))}
             </ol>
-            <div id="ejemplo-seguimiento" className="mt-10 scroll-mt-24 border-t border-border-subtle pt-8" aria-labelledby="ejemplo-seguimiento-titulo">
-              <h3 id="ejemplo-seguimiento-titulo" className="font-display text-fluid-2xl font-bold text-white">Cómo decido qué cambiar en una semana</h3>
+            <details id="ejemplo-seguimiento" className="mt-8 scroll-mt-24 border-y border-border-subtle py-5">
+              <summary className="cursor-pointer font-display text-fluid-xl font-bold text-white">Ejemplo: cómo ajustamos una sesión si tienes menos tiempo</summary>
               <p className="mt-4 max-w-3xl text-fluid-base leading-relaxed text-muted"><strong className="text-white">Ejemplo didáctico:</strong> tienes dos momentos para entrenar y uno se acorta por un cambio de horario. Este ejemplo explica mi criterio; no describe un caso real ni prescribe una rutina.</p>
               <ol className="mt-5 list-decimal space-y-4 pl-5 text-fluid-base leading-relaxed text-muted">
                 <li><strong className="text-white">Aclarar qué ha cambiado.</strong> Distingo un problema de agenda de una dificultad con el plan. Reviso el tiempo disponible, lo realizado y qué parte resultó difícil antes de decidir qué tocar.</li>
@@ -249,7 +220,7 @@ export default async function MetodoTiroidesPage() {
               </ol>
               <p className="mt-5 max-w-3xl text-fluid-sm leading-relaxed text-muted">El cansancio nuevo o persistente y otros síntomas requieren valoración sanitaria cuando corresponde. Una adaptación del entrenamiento no permite atribuirlos a la tiroides ni decidir cambios de medicación.</p>
               <p className="mt-5 text-fluid-base leading-relaxed text-muted">Puedes empezar por la <Link href="/blog/entrenador-online-hipotiroidismo" className="text-accent underline underline-offset-4">guía para elegir entrenador con hipotiroidismo</Link> o conocer <Link href="/sobre-mi#enfoque-tiroides" className="text-accent underline underline-offset-4">mi formación y enfoque de trabajo</Link>.</p>
-            </div>
+            </details>
           </div>
         </Container>
       </section>
@@ -300,7 +271,7 @@ export default async function MetodoTiroidesPage() {
       <section className="bg-brand-dusk py-fluid-xl">
         <Container>
           <div className="mx-auto max-w-5xl">
-            <div className="grid gap-fluid-lg lg:grid-cols-[0.9fr_1.1fr]">
+            <div className="grid grid-cols-1 gap-fluid-lg lg:grid-cols-[0.9fr_1.1fr]">
               <div>
                 <span className="eyebrow">Límites claros</span>
                 <h2 className="headline mt-4 text-fluid-4xl text-white">
@@ -333,12 +304,12 @@ export default async function MetodoTiroidesPage() {
                 Preguntas frecuentes.
               </h2>
             </div>
-            <div className="mt-9 grid gap-4 md:grid-cols-2">
+            <div className="mt-7 divide-y divide-white/20 border-y border-white/20">
               {FAQ.map(({ question, answer }) => (
-                <article key={question} className="surface-card rounded-2xl p-6">
-                  <h3 className="text-fluid-lg font-semibold text-white">{question}</h3>
-                  <p className="mt-3 text-fluid-sm leading-relaxed text-muted">{answer}</p>
-                </article>
+                <details key={question} className="py-5">
+                  <summary className="cursor-pointer text-fluid-lg font-semibold text-white">{question}</summary>
+                  <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted">{answer}</p>
+                </details>
               ))}
             </div>
           </div>
@@ -424,8 +395,8 @@ export default async function MetodoTiroidesPage() {
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div>
-      <strong className="block text-fluid-lg text-white">{value}</strong>
-      <span className="text-[0.7rem] text-subtle">{label}</span>
+      <strong className="block text-sm text-white sm:text-fluid-lg">{value}</strong>
+      <span className="text-sm text-muted">{label}</span>
     </div>
   )
 }

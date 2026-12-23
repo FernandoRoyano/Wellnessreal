@@ -123,7 +123,7 @@ export default async function TiroidesPage({ searchParams }: {
         <div className="absolute inset-0 bg-grid-soft opacity-40" />
         <div className="absolute -right-24 top-16 h-96 w-96 rounded-full bg-accent/10 blur-[100px]" />
         <Container>
-          <div className="relative grid items-center gap-fluid-lg lg:grid-cols-[1.06fr_0.94fr]">
+          <div className="relative grid grid-cols-1 items-center gap-5 lg:gap-fluid-lg lg:grid-cols-[1.06fr_0.94fr]">
             {/* Copy */}
             <div className="space-y-4 lg:space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-border-subtle bg-accent-muted backdrop-blur-sm animate-fade-in">
@@ -144,6 +144,9 @@ export default async function TiroidesPage({ searchParams }: {
                 <span className="hidden sm:inline">Si tienes hipotiroidismo o Hashimoto, descubre qué hábitos priorizar para entrenar y descansar mejor. Es una orientación, no un diagnóstico.</span>
               </p>
 
+              <Link href="#guias-tiroides" className="inline-flex items-center min-h-11 text-sm font-semibold text-white underline underline-offset-4">
+                Ir directamente a las guías de tiroides
+              </Link>
               <ul className="hidden space-y-3 lg:block">
                 {WHATS_INSIDE.map((item, i) => (
                   <li key={i} className="flex items-start gap-3 text-fluid-base text-white/85">
@@ -234,7 +237,7 @@ export default async function TiroidesPage({ searchParams }: {
           <div className="mx-auto max-w-5xl">
             <div className="mb-10 max-w-3xl space-y-3">
               <span className="eyebrow">Guías basadas en evidencia</span>
-              <h2 id="guias-tiroides" className="headline text-fluid-3xl text-white">
+              <h2 id="guias-tiroides" className="headline scroll-mt-28 text-fluid-3xl text-white">
                 Entiende mejor el hipotiroidismo antes de{' '}
                 <span className="text-gradient-brand">decidir qué hacer.</span>
               </h2>

@@ -36,10 +36,10 @@ export default function CookieBanner() {
       role="region"
       aria-label="Aviso de cookies"
       data-initial={!reopened ? CONSENT_KEY : undefined}
-      className="cookie-banner relative z-[220] px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:fixed md:bottom-0 md:left-0 md:right-0 md:p-5"
+      className={`cookie-banner ${reopened ? 'fixed inset-x-0 bottom-0' : 'relative'} z-[220] bg-brand-night md:bg-transparent md:fixed md:bottom-0 md:left-0 md:right-0 md:p-4`}
     >
-      <div style={{ backgroundColor: 'var(--color-brand-deep)' }} className="max-w-5xl mx-auto surface-card-accent rounded-xl p-3 shadow-xl md:rounded-2xl md:p-6 md:backdrop-blur-xl">
-        <div className="flex flex-col items-stretch gap-3 md:flex-row md:items-center md:gap-5">
+      <div className="max-w-5xl mx-auto border-b border-white/15 bg-brand-night px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:rounded-2xl md:border md:p-4 md:shadow-xl">
+        <div className="flex flex-col items-stretch gap-2 md:flex-row md:items-center md:gap-5">
           <div className="flex min-w-0 flex-1 items-start gap-3 md:items-center">
             <span
               aria-hidden="true"
@@ -47,8 +47,8 @@ export default function CookieBanner() {
             >
               <Cookie className="w-5 h-5 text-accent" />
             </span>
-            <p className="text-[11px] leading-4 text-muted md:text-fluid-sm md:leading-relaxed">
-              <span className="md:hidden">Cookies de analítica y publicidad (Meta). </span>
+            <p className="text-sm leading-5 text-muted md:leading-relaxed">
+              <span className="md:hidden">Cookies propias y de terceros para analítica y publicidad (Meta). Ver </span>
               <span className="hidden md:inline">
                 Utilizo cookies propias y de terceros para mejorar tu experiencia, analizar el tráfico
                 y medir publicidad con Meta en páginas generales. Puedes aceptar todas, rechazar las no esenciales o consultar
@@ -60,7 +60,7 @@ export default function CookieBanner() {
               >
                 política de privacidad
               </Link>
-              <span className="hidden md:inline">.</span>
+              .
             </p>
           </div>
 
@@ -68,14 +68,14 @@ export default function CookieBanner() {
             <button
               type="button"
               onClick={reject}
-              className="min-h-10 flex-1 rounded-lg border border-border-subtle px-3 py-2 text-xs font-semibold text-muted transition-[border-color,color,background-color] hover:border-border-strong hover:text-white md:min-h-11 md:flex-none md:rounded-xl md:px-5 md:py-2.5 md:text-fluid-sm"
+              className="min-h-11 flex-1 rounded-lg border border-white/40 px-2 text-sm font-semibold text-white hover:bg-white/10 md:flex-none md:px-5"
             >
               Solo esenciales
             </button>
             <button
               type="button"
               onClick={accept}
-              className="btn-brand min-h-10 flex-1 rounded-lg px-3 py-2 text-xs md:min-h-11 md:flex-none md:rounded-xl md:px-5 md:py-2.5 md:text-fluid-sm"
+              className="min-h-11 flex-1 rounded-lg border border-white/40 px-2 text-sm font-semibold text-white hover:bg-white/10 md:flex-none md:px-5"
             >
               Aceptar todas
             </button>

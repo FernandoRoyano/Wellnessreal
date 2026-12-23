@@ -29,6 +29,25 @@ test('búsqueda, categoría e índice del blog', async ({ page }) => {
   await expect(page).toHaveURL(/\/blog\?categoria=[^&]+$/)
   await page.goto('/blog/cansancio-e-hipotiroidismo')
   await page.getByText('En este artículo', { exact: true }).first().click()
-  await page.locator('a[href^="#wr-apartado-"]').last().click()
+  await page.locator('a[href^="#wr-apartado-"]:visible').last().click()
   await expect(page.locator(':target h2').first()).toBeInViewport()
+  await page.getByLabel('Leer con fondo claro').check()
+  await expect(page.locator('.reading-area')).toHaveCSS('background-color', 'rgb(250, 246, 239)')
+  await expect(page.locator('.markdown-content p').first()).toHaveCSS('color', 'rgb(22, 18, 43)')
+})
+
+test('el titular y las acciones de entrenamiento caben en móviles estrechos', async ({ page }) => {
+  await page.goto('/servicios/entrenamiento-online')
+  await page.evaluate(() => document.fonts.ready)
+  for (const width of [320, 360, 375, 390, 412, 430, 768]) {
+    await page.setViewportSize({ width, height: 812 })
+    const clipped = await page.locator('main h1, main .btn-brand, main .btn-ghost').evaluateAll(elements =>
+      elements.filter(el => {
+        const bounds = el.getBoundingClientRect()
+        return bounds.left < 0 || bounds.right > innerWidth || el.scrollWidth > el.clientWidth + 1
+      }).map(el => el.textContent))
+    expect(clipped, `Ancho de ${width}px`).toEqual([])
+  }
+  await expect(page.locator('a.fixed[href*="wa.me"]')).toBeHidden()
+  await expect(page.locator('footer a[href*="wa.me"]')).toBeVisible()
 })

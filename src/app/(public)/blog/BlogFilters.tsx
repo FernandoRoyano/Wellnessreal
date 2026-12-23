@@ -38,7 +38,7 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
   return (
     <>
       {/* ═══════ Filtros ═══════ */}
-      <div className="bg-brand-deep px-4 pb-6">
+      <div className="bg-brand-deep px-4 pb-4">
         <form role="search" action="/blog" className="mx-auto flex max-w-xl gap-2"
           onSubmit={event => {
             event.preventDefault()
@@ -57,7 +57,7 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
           </span>}
         </p>
       </div>
-      <section aria-label="Filtros del blog" className="relative bg-brand-dusk py-2 md:py-6 border-y border-border-subtle sticky top-20 md:top-24 z-20 backdrop-blur-sm">
+      <section aria-label="Filtros del blog" className="sticky top-[73px] z-20 border-y border-border-subtle bg-brand-dusk py-2 md:static md:py-4">
         <Container>
           <button
             ref={filtersToggle}
@@ -91,7 +91,7 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
                   className={
                     'min-h-11 md:min-h-0 px-4 py-1.5 rounded-full text-fluid-xs font-semibold transition-all ' +
                     (active
-                      ? 'bg-accent text-accent-fg shadow-glow'
+                      ? 'bg-accent text-accent-fg'
                       : 'text-muted border border-border-subtle hover:text-white hover:border-border-strong bg-brand-night')
                   }
                 >
@@ -126,7 +126,7 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
                   key={post.id}
                   className="surface-card hover-lift rounded-2xl overflow-hidden group flex flex-col"
                 >
-                  <div className="relative h-48 bg-brand-night overflow-hidden">
+                  <div className="relative aspect-video bg-brand-night overflow-hidden">
                     {post.main_image_url ? (
                       <Image
                         src={thumbnail(post.main_image_url)}
@@ -150,7 +150,7 @@ export default function BlogFilters({ posts, categories, selectedCategory, page,
                       {post.category?.title || 'Sin categoría'}
                     </span>
 
-                    <h2 className="text-fluid-lg font-semibold text-white mt-4 mb-3 tracking-tight line-clamp-2 leading-snug">
+                    <h2 className="text-fluid-lg font-semibold text-white mt-4 mb-3 tracking-tight leading-snug">
                       <Link
                         href={`/blog/${post.slug}`}
                         className="hover:text-accent transition-colors"
